@@ -1,0 +1,1269 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================
+    // Global Hardened Helpers
+    // =========================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'm0n0.2025111@gmail.com';
+    }
+
+    function isActiveStaff() {
+      return isVerifiedUser()
+        && exists(/databases/$(database)/documents/staffMembers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/staffMembers/$(request.auth.uid)).data.active == true;
+    }
+
+    function hasStaffPerm(perm) {
+      return isAdmin()
+        || (
+          isActiveStaff()
+          && perm in get(/databases/$(database)/documents/staffMembers/$(request.auth.uid)).data.permissions
+        );
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidVoucherCode(code) {
+      return code is string && code.size() >= 6 && code.size() <= 32 && code.matches('^[A-Z0-9]+$');
+    }
+
+    function isValidPromoCode(code) {
+      return code is string && code.size() >= 4 && code.size() <= 32 && code.matches('^[A-Z0-9]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isNotBannedUser() {
+      return !exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        || !('banned' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data)
+        || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.banned == false;
+    }
+
+    function isDocNotBanned(data) {
+      return !('banned' in data.keys()) || data.banned == false;
+    }
+
+    function hasPricingConfig() {
+      return exists(/databases/$(database)/documents/platformConfig/pricing);
+    }
+
+    function pricingCfg() {
+      return get(/databases/$(database)/documents/platformConfig/pricing).data;
+    }
+
+    function expectedUnitCost(campaignType) {
+      return hasPricingConfig()
+        ? (campaignType == 'views' ? pricingCfg().viewsCost
+            : (campaignType == 'likes' ? pricingCfg().likesCost : pricingCfg().subsCost))
+        : (campaignType == 'views' ? 15 : (campaignType == 'likes' ? 10 : 25));
+    }
+
+    function expectedUnitReward(campaignType) {
+      return hasPricingConfig()
+        ? (campaignType == 'views' ? pricingCfg().viewsReward
+            : (campaignType == 'likes' ? pricingCfg().likesReward : pricingCfg().subsReward))
+        : (campaignType == 'views' ? 10 : (campaignType == 'likes' ? 7 : 17));
+    }
+
+    function isValidWatchSecondsForType(campaignType, ws) {
+      return campaignType == 'subs'
+        ? (ws == 0)
+        : (ws is int && ws >= 20 && ws <= 200 && ws % 20 == 0);
+    }
+
+    function campaignWatchSeconds(data) {
+      return (data.type in ['views', 'likes'])
+        ? (('watchSeconds' in data.keys()) && data.watchSeconds >= 20 ? data.watchSeconds : 20)
+        : 0;
+    }
+
+    // 1x (20s) = 100%, each additional 20s multiple adds +60% linearly with half-up integer rounding
+    function scaledByWatchSeconds(baseVal, campaignType, ws) {
+      return campaignType == 'subs'
+        ? baseVal
+        : int((baseVal * (10 + 6 * (int(ws / 20) - 1)) + 5) / 10);
+    }
+
+    function expectedScaledUnitCost(campaignType, ws) {
+      return scaledByWatchSeconds(expectedUnitCost(campaignType), campaignType, ws);
+    }
+
+    function expectedScaledUnitReward(campaignType, ws) {
+      return scaledByWatchSeconds(expectedUnitReward(campaignType), campaignType, ws);
+    }
+
+    function expectedCampaignReward(campData) {
+      return expectedScaledUnitReward(campData.type, campaignWatchSeconds(campData));
+    }
+
+    function expectedPackageCredits(packageId) {
+      return hasPricingConfig()
+        ? (packageId == 'starter' ? pricingCfg().starterCredits
+            : (packageId == 'growth' ? pricingCfg().growthCredits
+              : (packageId == 'pro' ? pricingCfg().proCredits : pricingCfg().scaleCredits)))
+        : (packageId == 'starter' ? 500
+            : (packageId == 'growth' ? 1500
+              : (packageId == 'pro' ? 3500 : 10000)));
+    }
+
+    function expectedPackagePriceCents(packageId) {
+      return hasPricingConfig()
+        ? (packageId == 'starter' ? pricingCfg().starterPriceCents
+            : (packageId == 'growth' ? pricingCfg().growthPriceCents
+              : (packageId == 'pro' ? pricingCfg().proPriceCents : pricingCfg().scalePriceCents)))
+        : (packageId == 'starter' ? 499
+            : (packageId == 'growth' ? 1199
+              : (packageId == 'pro' ? 2499 : 5999)));
+    }
+
+    function expectedDailyBonus(dateKey) {
+      return exists(/databases/$(database)/documents/platformConfig/dailyBonus)
+        ? (
+            get(/databases/$(database)/documents/platformConfig/dailyBonus).data.active == true
+            && (
+              get(/databases/$(database)/documents/platformConfig/dailyBonus).data.expiresDate == ''
+              || get(/databases/$(database)/documents/platformConfig/dailyBonus).data.expiresDate >= dateKey
+            )
+              ? get(/databases/$(database)/documents/platformConfig/dailyBonus).data.offerAmount
+              : get(/databases/$(database)/documents/platformConfig/dailyBonus).data.baseAmount
+          )
+        : 50;
+    }
+
+    function isValidStarterTaskId(taskId) {
+      return taskId in [
+        'starter_view_1',
+        'starter_view_2',
+        'starter_like_1',
+        'starter_like_2',
+        'starter_sub_1',
+        'starter_sub_2'
+      ];
+    }
+
+    function expectedStarterType(taskId) {
+      return (taskId == 'starter_view_1' || taskId == 'starter_view_2') ? 'views'
+        : ((taskId == 'starter_like_1' || taskId == 'starter_like_2') ? 'likes' : 'subs');
+    }
+
+    // =========================================================
+    // Entity Validation Blueprints (no existing()/diff() inside)
+    // =========================================================
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'email',
+          'photoURL',
+          'credits',
+          'totalTasksCompleted',
+          'referralCode',
+          'referralsCount',
+          'referralEarnings',
+          'lastDailyBonusDate',
+          'lastActionCampaignId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'photoURL',
+          'credits',
+          'totalTasksCompleted',
+          'referralCode',
+          'referralsCount',
+          'referralEarnings',
+          'lastDailyBonusDate',
+          'lastActionCampaignId',
+          'banned',
+          'banReason',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.email is string && data.email.size() <= 200
+        && data.photoURL is string && data.photoURL.size() <= 500
+        && data.credits is int && data.credits >= 0 && data.credits <= 10000000
+        && data.totalTasksCompleted is int && data.totalTasksCompleted >= 0 && data.totalTasksCompleted <= 1000000
+        && data.referralCode is string && data.referralCode.size() >= 4 && data.referralCode.size() <= 24 && data.referralCode.matches('^[A-Z0-9]+$')
+        && data.referralsCount is int && data.referralsCount >= 0 && data.referralsCount <= 100000
+        && data.referralEarnings is int && data.referralEarnings >= 0 && data.referralEarnings <= 10000000
+        && data.lastDailyBonusDate is string && data.lastDailyBonusDate.size() <= 20
+        && data.lastActionCampaignId is string && data.lastActionCampaignId.size() <= 128
+        && (!('banned' in data.keys()) || data.banned is bool)
+        && (!('banReason' in data.keys()) || (data.banReason is string && data.banReason.size() <= 240))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStarterCompletion(data, userId, taskId) {
+      return data.keys().hasAll(['ownerId', 'taskId', 'type', 'reward', 'completedAt'])
+        && data.keys().hasOnly(['ownerId', 'taskId', 'type', 'reward', 'completedAt'])
+        && isValidStarterTaskId(taskId)
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && data.taskId is string && data.taskId == taskId && data.taskId.size() <= 64
+        && data.type in ['views', 'likes', 'subs']
+        && data.type == expectedStarterType(taskId)
+        && data.reward is int && data.reward == expectedUnitReward(data.type)
+        && data.completedAt is timestamp;
+    }
+
+    function isValidCompletedTarget(data, userId, targetKey) {
+      return data.keys().hasAll(['ownerId', 'targetKey', 'type', 'sourceId', 'completedAt'])
+        && data.keys().hasOnly(['ownerId', 'targetKey', 'type', 'sourceId', 'completedAt'])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && data.targetKey is string && data.targetKey == targetKey && data.targetKey.size() >= 3 && data.targetKey.size() <= 128
+        && data.type in ['views', 'likes', 'subs']
+        && data.sourceId is string && isValidId(data.sourceId)
+        && data.completedAt is timestamp;
+    }
+
+    function isValidDailyStat(data, userId, dateKey) {
+      return data.keys().hasAll(['ownerId', 'dateKey', 'creditsEarned', 'tasksCompleted', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'dateKey', 'creditsEarned', 'tasksCompleted', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && data.dateKey is string && data.dateKey == dateKey && data.dateKey.size() == 10 && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.creditsEarned is int && data.creditsEarned >= 0 && data.creditsEarned <= 1000000
+        && data.tasksCompleted is int && data.tasksCompleted >= 0 && data.tasksCompleted <= 100000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCampaign(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'ownerName',
+          'title',
+          'url',
+          'youtubeId',
+          'type',
+          'reward',
+          'costPerUnit',
+          'target',
+          'current',
+          'totalCost',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'ownerName',
+          'title',
+          'url',
+          'youtubeId',
+          'type',
+          'reward',
+          'costPerUnit',
+          'watchSeconds',
+          'target',
+          'current',
+          'totalCost',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 100
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 120
+        && data.url is string && data.url.size() >= 10 && data.url.size() <= 300 && data.url.matches('^https://.*')
+        && data.youtubeId is string && data.youtubeId.size() <= 40
+        && data.type in ['views', 'likes', 'subs']
+        && data.reward is int && data.reward >= 1 && data.reward <= data.costPerUnit
+        && data.costPerUnit is int && data.costPerUnit >= 1 && data.costPerUnit <= 5000
+        && (!('watchSeconds' in data.keys()) || isValidWatchSecondsForType(data.type, data.watchSeconds))
+        && data.target is int && data.target >= 1 && data.target <= 500
+        && data.current is int && data.current >= 0 && data.current <= data.target
+        && data.totalCost is int && data.totalCost == data.target * data.costPerUnit
+        && data.status in ['active', 'paused', 'completed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCampaignCompletion(data, campaignId, userId) {
+      return data.keys().hasAll(['campaignId', 'userId', 'type', 'reward', 'completedAt'])
+        && data.keys().hasOnly(['campaignId', 'userId', 'type', 'reward', 'completedAt'])
+        && data.campaignId is string && data.campaignId == campaignId
+        && data.userId is string && data.userId == userId && data.userId == request.auth.uid
+        && data.type in ['views', 'likes', 'subs']
+        && data.reward is int && data.reward >= 1 && data.reward <= 5000
+        && data.completedAt is timestamp;
+    }
+
+    function isValidCancellationRequest(data) {
+      return data.keys().hasAll([
+          'campaignId',
+          'campaignTitle',
+          'ownerId',
+          'ownerName',
+          'type',
+          'current',
+          'target',
+          'costPerUnit',
+          'refundAmount',
+          'reason',
+          'status',
+          'adminNote',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'campaignId',
+          'campaignTitle',
+          'ownerId',
+          'ownerName',
+          'type',
+          'current',
+          'target',
+          'costPerUnit',
+          'refundAmount',
+          'reason',
+          'status',
+          'adminNote',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.campaignId is string && isValidId(data.campaignId)
+        && data.campaignTitle is string && data.campaignTitle.size() >= 1 && data.campaignTitle.size() <= 120
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 100
+        && data.type in ['views', 'likes', 'subs']
+        && data.current is int && data.current >= 0 && data.current <= 500
+        && data.target is int && data.target >= 1 && data.target <= 500
+        && data.costPerUnit is int && data.costPerUnit >= 1 && data.costPerUnit <= 5000
+        && data.refundAmount is int && data.refundAmount >= 0 && data.refundAmount == (data.target - data.current) * data.costPerUnit
+        && data.reason is string && data.reason.size() <= 300
+        && data.status in ['pending', 'approved', 'rejected']
+        && data.adminNote is string && data.adminNote.size() <= 240
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDailyBonusConfig(data) {
+      return data.keys().hasAll([
+          'baseAmount',
+          'offerAmount',
+          'offerTitle',
+          'active',
+          'expiresDate',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'baseAmount',
+          'offerAmount',
+          'offerTitle',
+          'active',
+          'expiresDate',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.baseAmount is int && data.baseAmount >= 10 && data.baseAmount <= 500
+        && data.offerAmount is int && data.offerAmount >= 10 && data.offerAmount <= 500
+        && data.offerTitle is string && data.offerTitle.size() <= 100
+        && data.active is bool
+        && data.expiresDate is string && (data.expiresDate == '' || data.expiresDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
+        && data.updatedBy is string && isValidId(data.updatedBy)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPricingConfig(data) {
+      return data.keys().hasAll([
+          'viewsCost',
+          'viewsReward',
+          'likesCost',
+          'likesReward',
+          'subsCost',
+          'subsReward',
+          'rewardRatioPercent',
+          'starterCredits',
+          'starterPriceCents',
+          'growthCredits',
+          'growthPriceCents',
+          'proCredits',
+          'proPriceCents',
+          'scaleCredits',
+          'scalePriceCents',
+          'egpRate',
+          'sarRate',
+          'aedRate',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'viewsCost',
+          'viewsReward',
+          'likesCost',
+          'likesReward',
+          'subsCost',
+          'subsReward',
+          'rewardRatioPercent',
+          'starterCredits',
+          'starterPriceCents',
+          'growthCredits',
+          'growthPriceCents',
+          'proCredits',
+          'proPriceCents',
+          'scaleCredits',
+          'scalePriceCents',
+          'egpRate',
+          'sarRate',
+          'aedRate',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.viewsCost is int && data.viewsCost >= 1 && data.viewsCost <= 500
+        && data.viewsReward is int && data.viewsReward >= 1 && data.viewsReward <= data.viewsCost
+        && data.likesCost is int && data.likesCost >= 1 && data.likesCost <= 500
+        && data.likesReward is int && data.likesReward >= 1 && data.likesReward <= data.likesCost
+        && data.subsCost is int && data.subsCost >= 1 && data.subsCost <= 500
+        && data.subsReward is int && data.subsReward >= 1 && data.subsReward <= data.subsCost
+        && data.rewardRatioPercent is int && data.rewardRatioPercent >= 10 && data.rewardRatioPercent <= 100
+        && data.starterCredits is int && data.starterCredits >= 50 && data.starterCredits <= 100000
+        && data.starterPriceCents is int && data.starterPriceCents >= 50 && data.starterPriceCents <= 100000
+        && data.growthCredits is int && data.growthCredits >= 50 && data.growthCredits <= 100000
+        && data.growthPriceCents is int && data.growthPriceCents >= 50 && data.growthPriceCents <= 100000
+        && data.proCredits is int && data.proCredits >= 50 && data.proCredits <= 100000
+        && data.proPriceCents is int && data.proPriceCents >= 50 && data.proPriceCents <= 100000
+        && data.scaleCredits is int && data.scaleCredits >= 50 && data.scaleCredits <= 100000
+        && data.scalePriceCents is int && data.scalePriceCents >= 50 && data.scalePriceCents <= 100000
+        && (data.egpRate is int || data.egpRate is float) && data.egpRate >= 1 && data.egpRate <= 500
+        && (data.sarRate is int || data.sarRate is float) && data.sarRate >= 0.5 && data.sarRate <= 50
+        && (data.aedRate is int || data.aedRate is float) && data.aedRate >= 0.5 && data.aedRate <= 50
+        && data.updatedBy is string && isValidId(data.updatedBy)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPromoCodeDoc(data, codeId) {
+      return data.keys().hasAll([
+          'code',
+          'label',
+          'credits',
+          'maxUses',
+          'usedCount',
+          'active',
+          'expiresDate',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'code',
+          'label',
+          'credits',
+          'maxUses',
+          'usedCount',
+          'active',
+          'expiresDate',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.code is string && data.code == codeId && isValidPromoCode(data.code)
+        && data.label is string && data.label.size() <= 120
+        && data.credits is int && data.credits >= 10 && data.credits <= 10000
+        && data.maxUses is int && data.maxUses >= 1 && data.maxUses <= 10000
+        && data.usedCount is int && data.usedCount >= 0 && data.usedCount <= data.maxUses
+        && data.active is bool
+        && data.expiresDate is string && (data.expiresDate == '' || data.expiresDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
+        && data.createdBy is string && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPromoRedemption(data, codeId, userId) {
+      return data.keys().hasAll(['code', 'userId', 'credits', 'redeemedAt'])
+        && data.keys().hasOnly(['code', 'userId', 'credits', 'redeemedAt'])
+        && data.code is string && data.code == codeId
+        && data.userId is string && data.userId == userId && data.userId == request.auth.uid
+        && data.credits is int && data.credits >= 10 && data.credits <= 10000
+        && data.redeemedAt is timestamp;
+    }
+
+    function isValidCreditTransaction(data) {
+      return data.keys().hasAll(['ownerId', 'amount', 'kind', 'label', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'amount', 'kind', 'label', 'createdAt'])
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.amount is int && data.amount >= -50000 && data.amount <= 50000
+        && data.kind in [
+          'welcome',
+          'earn_view',
+          'earn_like',
+          'earn_sub',
+          'campaign_spend',
+          'campaign_refund',
+          'daily_bonus',
+          'referral',
+          'credit_purchase',
+          'voucher_redeem',
+          'promo_redeem',
+          'admin_adjustment'
+        ]
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 160
+        && data.createdAt is timestamp;
+    }
+
+    function isValidRechargeRequest(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'ownerName',
+          'packageId',
+          'credits',
+          'priceCents',
+          'paymentMethod',
+          'senderReference',
+          'transferRef',
+          'note',
+          'status',
+          'adminNote',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'ownerName',
+          'packageId',
+          'credits',
+          'priceCents',
+          'paymentMethod',
+          'senderReference',
+          'transferRef',
+          'note',
+          'status',
+          'adminNote',
+          'hasProof',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 100
+        && data.packageId in ['starter', 'growth', 'pro', 'scale']
+        && data.credits is int && data.credits >= 50 && data.credits <= 100000
+        && data.priceCents is int && data.priceCents >= 50 && data.priceCents <= 100000
+        && data.paymentMethod in ['vodafone_cash', 'instapay', 'bank_transfer', 'paypal']
+        && data.senderReference is string && data.senderReference.size() >= 3 && data.senderReference.size() <= 120
+        && data.transferRef is string && data.transferRef.size() >= 3 && data.transferRef.size() <= 120
+        && data.note is string && data.note.size() <= 300
+        && data.status in ['pending', 'approved', 'rejected']
+        && data.adminNote is string && data.adminNote.size() <= 240
+        && (!('hasProof' in data.keys()) || data.hasProof is bool)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRechargeProof(data, requestId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'requestId',
+          'mimeType',
+          'dataUrl',
+          'sizeBytes',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'requestId',
+          'mimeType',
+          'dataUrl',
+          'sizeBytes',
+          'createdAt'
+        ])
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.requestId is string && data.requestId == requestId
+        && data.mimeType in ['image/jpeg', 'image/png', 'image/webp']
+        && data.dataUrl is string
+        && data.dataUrl.size() >= 32
+        && data.dataUrl.size() <= 220000
+        && data.dataUrl.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$')
+        && data.sizeBytes is int && data.sizeBytes >= 16 && data.sizeBytes <= 220000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidVoucherDoc(data, codeId) {
+      return data.keys().hasAll([
+          'code',
+          'credits',
+          'createdBy',
+          'used',
+          'usedBy',
+          'usedDate',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'code',
+          'credits',
+          'createdBy',
+          'used',
+          'usedBy',
+          'usedDate',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.code is string && data.code == codeId && isValidVoucherCode(data.code)
+        && data.credits is int && data.credits >= 50 && data.credits <= 50000
+        && data.createdBy is string && isValidId(data.createdBy)
+        && data.used is bool
+        && data.usedBy is string && data.usedBy.size() <= 128
+        && data.usedDate is string && data.usedDate.size() <= 24
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStaffMember(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'email',
+          'roleLabel',
+          'permissions',
+          'active',
+          'note',
+          'addedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'roleLabel',
+          'permissions',
+          'active',
+          'note',
+          'addedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.email is string && data.email.size() <= 200
+        && data.roleLabel is string && data.roleLabel.size() >= 2 && data.roleLabel.size() <= 60
+        && data.permissions is list
+        && data.permissions.size() >= 1
+        && data.permissions.size() <= 6
+        && data.permissions.hasOnly(['recharges', 'users', 'campaigns', 'cancellations', 'offers', 'pricing'])
+        && data.active is bool
+        && data.note is string && data.note.size() <= 240
+        && data.addedBy is string && isValidId(data.addedBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // =========================================================
+    // 0. Delegated Staff / Moderators (Super Admin Managed)
+    // =========================================================
+    match /staffMembers/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isValidId(userId)
+        && isAdmin()
+        && isValidStaffMember(incoming(), userId)
+        && incoming().addedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isAdmin()
+        && isValidStaffMember(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().addedBy == existing().addedBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'email',
+          'roleLabel',
+          'permissions',
+          'active',
+          'note',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // =========================================================
+    // 1. Private User Profile & Wallet (PII Isolated; Admin/Staff List)
+    // =========================================================
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || hasStaffPerm('users') || hasStaffPerm('recharges') || hasStaffPerm('cancellations'));
+      allow list: if hasStaffPerm('users') || hasStaffPerm('recharges') || hasStaffPerm('cancellations');
+      allow delete: if false;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == request.auth.uid
+        && incoming().credits == 100
+        && incoming().totalTasksCompleted == 0
+        && incoming().referralsCount == 0
+        && incoming().referralEarnings == 0
+        && incoming().lastDailyBonusDate == ''
+        && incoming().lastActionCampaignId == ''
+        && !('banned' in incoming().keys())
+        && !('banReason' in incoming().keys())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().referralCode == existing().referralCode
+        && incoming().referralsCount == existing().referralsCount
+        && incoming().referralEarnings == existing().referralEarnings
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isOwner(userId)
+            && isDocNotBanned(existing())
+            && (
+              // Action: Update display name / avatar
+              incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt'])
+              // Action: Claim daily bonus (uses dynamic platformConfig/dailyBonus offer)
+              || (
+                incoming().credits == existing().credits + expectedDailyBonus(incoming().lastDailyBonusDate)
+                && incoming().lastDailyBonusDate != existing().lastDailyBonusDate
+                && incoming().lastDailyBonusDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+                && incoming().diff(existing()).affectedKeys().hasOnly(['credits', 'lastDailyBonusDate', 'updatedAt'])
+              )
+              // Action: Atomic spend credits to launch a new campaign
+              || (
+                isValidId(incoming().lastActionCampaignId)
+                && !exists(/databases/$(database)/documents/campaigns/$(incoming().lastActionCampaignId))
+                && existsAfter(/databases/$(database)/documents/campaigns/$(incoming().lastActionCampaignId))
+                && getAfter(/databases/$(database)/documents/campaigns/$(incoming().lastActionCampaignId)).data.ownerId == request.auth.uid
+                && incoming().credits >= 0
+                && existing().credits - incoming().credits == getAfter(/databases/$(database)/documents/campaigns/$(incoming().lastActionCampaignId)).data.totalCost
+                && incoming().diff(existing()).affectedKeys().hasOnly(['credits', 'lastActionCampaignId', 'updatedAt'])
+              )
+              // Action: Atomic redeem unused single-use prepaid voucher code
+              || (
+                isValidVoucherCode(incoming().lastActionCampaignId)
+                && exists(/databases/$(database)/documents/voucherCodes/$(incoming().lastActionCampaignId))
+                && get(/databases/$(database)/documents/voucherCodes/$(incoming().lastActionCampaignId)).data.used == false
+                && getAfter(/databases/$(database)/documents/voucherCodes/$(incoming().lastActionCampaignId)).data.used == true
+                && getAfter(/databases/$(database)/documents/voucherCodes/$(incoming().lastActionCampaignId)).data.usedBy == request.auth.uid
+                && incoming().credits - existing().credits == get(/databases/$(database)/documents/voucherCodes/$(incoming().lastActionCampaignId)).data.credits
+                && incoming().diff(existing()).affectedKeys().hasOnly(['credits', 'lastActionCampaignId', 'updatedAt'])
+              )
+              // Action: Atomic redeem multi-use promo code (once per user)
+              || (
+                isValidPromoCode(incoming().lastActionCampaignId)
+                && exists(/databases/$(database)/documents/promoCodes/$(incoming().lastActionCampaignId))
+                && get(/databases/$(database)/documents/promoCodes/$(incoming().lastActionCampaignId)).data.active == true
+                && get(/databases/$(database)/documents/promoCodes/$(incoming().lastActionCampaignId)).data.usedCount
+                  < get(/databases/$(database)/documents/promoCodes/$(incoming().lastActionCampaignId)).data.maxUses
+                && !exists(/databases/$(database)/documents/promoCodes/$(incoming().lastActionCampaignId)/redemptions/$(request.auth.uid))
+                && existsAfter(/databases/$(database)/documents/promoCodes/$(incoming().lastActionCampaignId)/redemptions/$(request.auth.uid))
+                && incoming().credits - existing().credits == get(/databases/$(database)/documents/promoCodes/$(incoming().lastActionCampaignId)).data.credits
+                && incoming().diff(existing()).affectedKeys().hasOnly(['credits', 'lastActionCampaignId', 'updatedAt'])
+              )
+              // Action: Atomic earn credits by completing an active community campaign once
+              || (
+                isValidId(incoming().lastActionCampaignId)
+                && exists(/databases/$(database)/documents/campaigns/$(incoming().lastActionCampaignId))
+                && !exists(/databases/$(database)/documents/campaigns/$(incoming().lastActionCampaignId)/completions/$(request.auth.uid))
+                && existsAfter(/databases/$(database)/documents/campaigns/$(incoming().lastActionCampaignId)/completions/$(request.auth.uid))
+                && get(/databases/$(database)/documents/campaigns/$(incoming().lastActionCampaignId)).data.ownerId != request.auth.uid
+                && get(/databases/$(database)/documents/campaigns/$(incoming().lastActionCampaignId)).data.status == 'active'
+                && incoming().credits - existing().credits == expectedCampaignReward(get(/databases/$(database)/documents/campaigns/$(incoming().lastActionCampaignId)).data)
+                && incoming().totalTasksCompleted == existing().totalTasksCompleted + 1
+                && incoming().diff(existing()).affectedKeys().hasOnly(['credits', 'totalTasksCompleted', 'lastActionCampaignId', 'updatedAt'])
+              )
+              // Action: Atomic earn credits by completing an allowlisted starter task once
+              || (
+                isValidStarterTaskId(incoming().lastActionCampaignId)
+                && !exists(/databases/$(database)/documents/users/$(userId)/starterCompletions/$(incoming().lastActionCampaignId))
+                && existsAfter(/databases/$(database)/documents/users/$(userId)/starterCompletions/$(incoming().lastActionCampaignId))
+                && incoming().credits - existing().credits == getAfter(/databases/$(database)/documents/users/$(userId)/starterCompletions/$(incoming().lastActionCampaignId)).data.reward
+                && incoming().totalTasksCompleted == existing().totalTasksCompleted + 1
+                && incoming().diff(existing()).affectedKeys().hasOnly(['credits', 'totalTasksCompleted', 'lastActionCampaignId', 'updatedAt'])
+              )
+            )
+          )
+          // Admin & Authorized Staff Actions
+          || (
+            (
+              // Approve pending recharge request atomically
+              (
+                hasStaffPerm('recharges')
+                && isValidId(incoming().lastActionCampaignId)
+                && exists(/databases/$(database)/documents/rechargeRequests/$(incoming().lastActionCampaignId))
+                && get(/databases/$(database)/documents/rechargeRequests/$(incoming().lastActionCampaignId)).data.status == 'pending'
+                && get(/databases/$(database)/documents/rechargeRequests/$(incoming().lastActionCampaignId)).data.ownerId == userId
+                && getAfter(/databases/$(database)/documents/rechargeRequests/$(incoming().lastActionCampaignId)).data.status == 'approved'
+                && incoming().credits - existing().credits == get(/databases/$(database)/documents/rechargeRequests/$(incoming().lastActionCampaignId)).data.credits
+                && incoming().diff(existing()).affectedKeys().hasOnly(['credits', 'lastActionCampaignId', 'updatedAt'])
+              )
+              // Approve campaign cancellation request & refund remaining credits atomically
+              || (
+                hasStaffPerm('cancellations')
+                && isValidId(incoming().lastActionCampaignId)
+                && exists(/databases/$(database)/documents/cancellationRequests/$(incoming().lastActionCampaignId))
+                && get(/databases/$(database)/documents/cancellationRequests/$(incoming().lastActionCampaignId)).data.status == 'pending'
+                && get(/databases/$(database)/documents/cancellationRequests/$(incoming().lastActionCampaignId)).data.ownerId == userId
+                && getAfter(/databases/$(database)/documents/cancellationRequests/$(incoming().lastActionCampaignId)).data.status == 'approved'
+                && incoming().credits - existing().credits == get(/databases/$(database)/documents/cancellationRequests/$(incoming().lastActionCampaignId)).data.refundAmount
+                && incoming().diff(existing()).affectedKeys().hasOnly(['credits', 'lastActionCampaignId', 'updatedAt'])
+              )
+              // Direct admin/staff credit charge / adjustment
+              || (
+                hasStaffPerm('users')
+                && incoming().credits >= 0
+                && incoming().credits - existing().credits >= -50000
+                && incoming().credits - existing().credits <= 50000
+                && incoming().diff(existing()).affectedKeys().hasOnly(['credits', 'updatedAt'])
+              )
+              // Ban / unban user account
+              || (
+                hasStaffPerm('users')
+                && incoming().diff(existing()).affectedKeys().hasOnly(['banned', 'banReason', 'updatedAt'])
+              )
+            )
+          )
+        );
+
+      // Subcollection: Starter onboarding task completion receipts (immutable, one-time)
+      match /starterCompletions/{taskId} {
+        allow get: if isValidId(userId) && isValidId(taskId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(taskId)
+          && isValidStarterTaskId(taskId)
+          && isOwner(userId)
+          && isNotBannedUser()
+          && isValidStarterCompletion(incoming(), userId, taskId)
+          && incoming().completedAt == request.time
+          && getAfter(/databases/$(database)/documents/users/$(userId)).data.lastActionCampaignId == taskId;
+        allow update, delete: if false;
+      }
+
+      // Subcollection: Immutable normalized YouTube target locks per task type
+      match /completedTargets/{targetKey} {
+        allow get: if isValidId(userId) && isValidId(targetKey) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(targetKey)
+          && isOwner(userId)
+          && isNotBannedUser()
+          && isValidCompletedTarget(incoming(), userId, targetKey)
+          && incoming().completedAt == request.time;
+        allow update, delete: if false;
+      }
+
+      // Subcollection: Per-day analytics stats for dashboard chart
+      match /dailyStats/{dateKey} {
+        allow get: if isValidId(userId) && isValidId(dateKey) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(dateKey)
+          && isOwner(userId)
+          && isValidDailyStat(incoming(), userId, dateKey)
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(dateKey)
+          && isOwner(userId)
+          && isValidDailyStat(incoming(), userId, dateKey)
+          && incoming().ownerId == existing().ownerId
+          && incoming().dateKey == existing().dateKey
+          && incoming().creditsEarned >= existing().creditsEarned
+          && incoming().tasksCompleted >= existing().tasksCompleted
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['creditsEarned', 'tasksCompleted', 'updatedAt']);
+        allow delete: if false;
+      }
+    }
+
+    // =========================================================
+    // 2. Community Exchange Campaigns (No PII)
+    // =========================================================
+    match /campaigns/{campaignId} {
+      allow get: if isValidId(campaignId) && isVerifiedUser();
+      allow list: if isVerifiedUser()
+        && (hasStaffPerm('campaigns') || hasStaffPerm('cancellations') || resource.data.status == 'active' || resource.data.ownerId == request.auth.uid);
+
+      allow create: if isValidId(campaignId)
+        && isVerifiedUser()
+        && isNotBannedUser()
+        && isValidCampaign(incoming())
+        && incoming().ownerId == request.auth.uid
+        && ('watchSeconds' in incoming().keys())
+        && isValidWatchSecondsForType(incoming().type, incoming().watchSeconds)
+        && incoming().costPerUnit == expectedScaledUnitCost(incoming().type, incoming().watchSeconds)
+        && incoming().reward == expectedScaledUnitReward(incoming().type, incoming().watchSeconds)
+        && incoming().current == 0
+        && incoming().status == 'active'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(campaignId)
+        && isVerifiedUser()
+        && isValidCampaign(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().ownerName == existing().ownerName
+        && incoming().url == existing().url
+        && incoming().youtubeId == existing().youtubeId
+        && incoming().type == existing().type
+        && incoming().reward == existing().reward
+        && incoming().costPerUnit == existing().costPerUnit
+        && (!('watchSeconds' in existing().keys()) ? !('watchSeconds' in incoming().keys()) : (('watchSeconds' in incoming().keys()) && incoming().watchSeconds == existing().watchSeconds))
+        && incoming().target == existing().target
+        && incoming().totalCost == existing().totalCost
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Admin / Staff moderation: pause/resume/edit title
+          (
+            hasStaffPerm('campaigns')
+            && incoming().current == existing().current
+            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'status', 'updatedAt'])
+          )
+          // Tier 1: Campaign owner edits title or toggles active/paused (if not completed & not banned)
+          || (
+            existing().status != 'completed'
+            && existing().ownerId == request.auth.uid
+            && isNotBannedUser()
+            && incoming().current == existing().current
+            && incoming().status in ['active', 'paused']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'status', 'updatedAt'])
+          )
+          // Tier 2: Another verified non-banned creator completes this campaign atomically
+          || (
+            existing().status != 'completed'
+            && existing().ownerId != request.auth.uid
+            && isNotBannedUser()
+            && existing().status == 'active'
+            && incoming().current == existing().current + 1
+            && incoming().current <= existing().target
+            && (
+              (incoming().current == existing().target && incoming().status == 'completed')
+              || (incoming().current < existing().target && incoming().status == 'active')
+            )
+            && !exists(/databases/$(database)/documents/campaigns/$(campaignId)/completions/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/campaigns/$(campaignId)/completions/$(request.auth.uid))
+            && incoming().diff(existing()).affectedKeys().hasOnly(['current', 'status', 'updatedAt'])
+          )
+        );
+
+      // Refunds require admin/cancellations staff approval via /cancellationRequests; owners can only delete completed campaigns with 0 refund
+      allow delete: if isValidId(campaignId)
+        && isVerifiedUser()
+        && (
+          hasStaffPerm('campaigns')
+          || hasStaffPerm('cancellations')
+          || (existing().ownerId == request.auth.uid && existing().current >= existing().target)
+        );
+
+      // Subcollection: Atomic completion receipts per user
+      match /completions/{userId} {
+        allow get: if isValidId(campaignId) && isValidId(userId) && isOwner(userId);
+        allow list: if isValidId(campaignId) && isVerifiedUser() && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(campaignId)
+          && isValidId(userId)
+          && isOwner(userId)
+          && isNotBannedUser()
+          && isValidCampaignCompletion(incoming(), campaignId, userId)
+          && incoming().completedAt == request.time
+          && exists(/databases/$(database)/documents/campaigns/$(campaignId))
+          && get(/databases/$(database)/documents/campaigns/$(campaignId)).data.status == 'active'
+          && get(/databases/$(database)/documents/campaigns/$(campaignId)).data.ownerId != request.auth.uid
+          && get(/databases/$(database)/documents/campaigns/$(campaignId)).data.type == incoming().type
+          && incoming().reward == expectedCampaignReward(get(/databases/$(database)/documents/campaigns/$(campaignId)).data)
+          && getAfter(/databases/$(database)/documents/campaigns/$(campaignId)).data.current
+            == get(/databases/$(database)/documents/campaigns/$(campaignId)).data.current + 1
+          && getAfter(/databases/$(database)/documents/users/$(userId)).data.lastActionCampaignId == campaignId;
+        allow update, delete: if false;
+      }
+    }
+
+    // =========================================================
+    // 3. Campaign Cancellation & Refund Requests (Admin Review)
+    // =========================================================
+    match /cancellationRequests/{requestId} {
+      allow get: if isValidId(requestId) && isVerifiedUser() && (existing().ownerId == request.auth.uid || hasStaffPerm('cancellations'));
+      allow list: if isVerifiedUser() && (resource.data.ownerId == request.auth.uid || hasStaffPerm('cancellations'));
+
+      allow create: if isValidId(requestId)
+        && isVerifiedUser()
+        && isNotBannedUser()
+        && isValidCancellationRequest(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().adminNote == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/campaigns/$(incoming().campaignId))
+        && get(/databases/$(database)/documents/campaigns/$(incoming().campaignId)).data.ownerId == request.auth.uid
+        && get(/databases/$(database)/documents/campaigns/$(incoming().campaignId)).data.current == incoming().current
+        && get(/databases/$(database)/documents/campaigns/$(incoming().campaignId)).data.target == incoming().target
+        && get(/databases/$(database)/documents/campaigns/$(incoming().campaignId)).data.costPerUnit == incoming().costPerUnit;
+
+      allow update: if isValidId(requestId)
+        && hasStaffPerm('cancellations')
+        && isValidCancellationRequest(incoming())
+        && existing().status == 'pending'
+        && incoming().campaignId == existing().campaignId
+        && incoming().campaignTitle == existing().campaignTitle
+        && incoming().ownerId == existing().ownerId
+        && incoming().ownerName == existing().ownerName
+        && incoming().type == existing().type
+        && incoming().current == existing().current
+        && incoming().target == existing().target
+        && incoming().costPerUnit == existing().costPerUnit
+        && incoming().refundAmount == existing().refundAmount
+        && incoming().reason == existing().reason
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().status in ['approved', 'rejected']
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
+
+      allow delete: if isValidId(requestId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid
+        && existing().status == 'pending';
+    }
+
+    // =========================================================
+    // 4. Platform Config (Daily Bonus Offers & Pricing — Staff Scoped)
+    // =========================================================
+    match /platformConfig/{configId} {
+      allow get: if isValidId(configId) && isVerifiedUser();
+      allow list: if false;
+      allow create, update: if isValidId(configId)
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && (
+          (configId == 'dailyBonus' && hasStaffPerm('offers') && isValidDailyBonusConfig(incoming()))
+          || (configId == 'pricing' && hasStaffPerm('pricing') && isValidPricingConfig(incoming()))
+        );
+      allow delete: if false;
+    }
+
+    // =========================================================
+    // 5. Multi-Use Promotional Codes (Offers Staff Creates, User Once)
+    // =========================================================
+    match /promoCodes/{codeId} {
+      allow get: if isValidPromoCode(codeId) && isVerifiedUser();
+      allow list: if hasStaffPerm('offers');
+
+      allow create: if isValidPromoCode(codeId)
+        && hasStaffPerm('offers')
+        && isValidPromoCodeDoc(incoming(), codeId)
+        && incoming().createdBy == request.auth.uid
+        && incoming().usedCount == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidPromoCode(codeId)
+        && isValidPromoCodeDoc(incoming(), codeId)
+        && incoming().code == existing().code
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Admin / Offers Staff management
+          (
+            hasStaffPerm('offers')
+            && incoming().usedCount == existing().usedCount
+            && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'credits', 'maxUses', 'active', 'expiresDate', 'updatedAt'])
+          )
+          // Verified non-banned user redeeming once atomically
+          || (
+            isVerifiedUser()
+            && isNotBannedUser()
+            && existing().active == true
+            && existing().usedCount < existing().maxUses
+            && incoming().usedCount == existing().usedCount + 1
+            && !exists(/databases/$(database)/documents/promoCodes/$(codeId)/redemptions/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/promoCodes/$(codeId)/redemptions/$(request.auth.uid))
+            && incoming().diff(existing()).affectedKeys().hasOnly(['usedCount', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isValidPromoCode(codeId) && hasStaffPerm('offers');
+
+      match /redemptions/{userId} {
+        allow get: if isValidPromoCode(codeId) && isValidId(userId) && (isOwner(userId) || hasStaffPerm('offers'));
+        allow list: if isValidPromoCode(codeId) && hasStaffPerm('offers');
+        allow create: if isValidPromoCode(codeId)
+          && isValidId(userId)
+          && isOwner(userId)
+          && isNotBannedUser()
+          && isValidPromoRedemption(incoming(), codeId, userId)
+          && incoming().redeemedAt == request.time
+          && exists(/databases/$(database)/documents/promoCodes/$(codeId))
+          && incoming().credits == get(/databases/$(database)/documents/promoCodes/$(codeId)).data.credits
+          && getAfter(/databases/$(database)/documents/users/$(userId)).data.lastActionCampaignId == codeId;
+        allow update, delete: if false;
+      }
+    }
+
+    // =========================================================
+    // 6. Immutable Credit Ledger (Owner-Scoped + Staff Actions)
+    // =========================================================
+    match /creditTransactions/{txId} {
+      allow get: if isValidId(txId) && isVerifiedUser() && (existing().ownerId == request.auth.uid || hasStaffPerm('users') || hasStaffPerm('recharges') || hasStaffPerm('cancellations'));
+      allow list: if isVerifiedUser() && (resource.data.ownerId == request.auth.uid || hasStaffPerm('users') || hasStaffPerm('recharges') || hasStaffPerm('cancellations'));
+      allow create: if isValidId(txId)
+        && isVerifiedUser()
+        && isValidCreditTransaction(incoming())
+        && incoming().createdAt == request.time
+        && (
+          incoming().ownerId == request.auth.uid
+          || (hasStaffPerm('recharges') && incoming().kind == 'credit_purchase')
+          || (hasStaffPerm('cancellations') && incoming().kind == 'campaign_refund')
+          || (hasStaffPerm('users') && incoming().kind == 'admin_adjustment')
+        );
+      allow update, delete: if false;
+    }
+
+    // =========================================================
+    // 7. Credit Recharge Requests (User Submit + Recharges Staff Review)
+    // =========================================================
+    match /rechargeRequests/{requestId} {
+      allow get: if isValidId(requestId) && isVerifiedUser() && (existing().ownerId == request.auth.uid || hasStaffPerm('recharges'));
+      allow list: if isVerifiedUser() && (resource.data.ownerId == request.auth.uid || hasStaffPerm('recharges'));
+
+      allow create: if isValidId(requestId)
+        && isVerifiedUser()
+        && isNotBannedUser()
+        && isValidRechargeRequest(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().credits == expectedPackageCredits(incoming().packageId)
+        && incoming().priceCents == expectedPackagePriceCents(incoming().packageId)
+        && incoming().status == 'pending'
+        && incoming().adminNote == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(requestId)
+        && hasStaffPerm('recharges')
+        && isValidRechargeRequest(incoming())
+        && existing().status == 'pending'
+        && incoming().ownerId == existing().ownerId
+        && incoming().ownerName == existing().ownerName
+        && incoming().packageId == existing().packageId
+        && incoming().credits == existing().credits
+        && incoming().priceCents == existing().priceCents
+        && incoming().paymentMethod == existing().paymentMethod
+        && incoming().senderReference == existing().senderReference
+        && incoming().transferRef == existing().transferRef
+        && incoming().note == existing().note
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().status in ['approved', 'rejected']
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
+
+      allow delete: if isValidId(requestId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid
+        && existing().status == 'pending';
+
+      // Subcollection: Private compressed transfer proof screenshot (owner + recharges staff only)
+      match /proofs/{proofId} {
+        allow get: if isValidId(requestId)
+          && isValidId(proofId)
+          && isVerifiedUser()
+          && (
+            hasStaffPerm('recharges')
+            || (
+              exists(/databases/$(database)/documents/rechargeRequests/$(requestId))
+              && get(/databases/$(database)/documents/rechargeRequests/$(requestId)).data.ownerId == request.auth.uid
+            )
+          );
+        allow list: if false;
+
+        allow create: if isValidId(requestId)
+          && proofId == 'receipt'
+          && isVerifiedUser()
+          && isNotBannedUser()
+          && isValidRechargeProof(incoming(), requestId)
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && existsAfter(/databases/$(database)/documents/rechargeRequests/$(requestId))
+          && getAfter(/databases/$(database)/documents/rechargeRequests/$(requestId)).data.ownerId == request.auth.uid
+          && getAfter(/databases/$(database)/documents/rechargeRequests/$(requestId)).data.status == 'pending';
+
+        allow update: if false;
+
+        allow delete: if isValidId(requestId)
+          && proofId == 'receipt'
+          && isVerifiedUser()
+          && existing().ownerId == request.auth.uid
+          && (
+            !existsAfter(/databases/$(database)/documents/rechargeRequests/$(requestId))
+            || get(/databases/$(database)/documents/rechargeRequests/$(requestId)).data.status == 'pending'
+          );
+      }
+    }
+
+    // =========================================================
+    // 8. Prepaid Voucher Codes (Recharges Staff Creates, User Redeems Once)
+    // =========================================================
+    match /voucherCodes/{codeId} {
+      allow get: if isValidVoucherCode(codeId) && isVerifiedUser();
+      allow list: if hasStaffPerm('recharges');
+
+      allow create: if isValidVoucherCode(codeId)
+        && hasStaffPerm('recharges')
+        && isValidVoucherDoc(incoming(), codeId)
+        && incoming().createdBy == request.auth.uid
+        && incoming().used == false
+        && incoming().usedBy == ''
+        && incoming().usedDate == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidVoucherCode(codeId)
+        && isVerifiedUser()
+        && isNotBannedUser()
+        && isValidVoucherDoc(incoming(), codeId)
+        && existing().used == false
+        && incoming().used == true
+        && incoming().usedBy == request.auth.uid
+        && incoming().usedDate.size() >= 8
+        && incoming().code == existing().code
+        && incoming().credits == existing().credits
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['used', 'usedBy', 'usedDate', 'updatedAt']);
+
+      allow delete: if isValidVoucherCode(codeId) && hasStaffPerm('recharges');
+    }
+  }
+}

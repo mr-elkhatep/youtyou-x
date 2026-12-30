@@ -1,0 +1,805 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated creator profile, wallet balance, and referral metadata.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Creator display name."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Private user email address (PII, owner-only)."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional avatar URL."
+        },
+        "credits": {
+          "type": "number",
+          "description": "Current non-negative credit balance."
+        },
+        "totalTasksCompleted": {
+          "type": "number",
+          "description": "Total completed exchange and starter tasks."
+        },
+        "referralCode": {
+          "type": "string",
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9]+$",
+          "description": "Unique uppercase referral code."
+        },
+        "referralsCount": {
+          "type": "number",
+          "description": "Count of successful referrals."
+        },
+        "referralEarnings": {
+          "type": "number",
+          "description": "Total credits earned from referrals."
+        },
+        "lastDailyBonusDate": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Last UTC/local date string YYYY-MM-DD when daily bonus was claimed."
+        },
+        "lastActionCampaignId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Last campaign ID referenced in an atomic spend or refund operation."
+        },
+        "banned": {
+          "type": "boolean",
+          "description": "True when suspended by an admin for policy violations."
+        },
+        "banReason": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Optional suspension reason displayed to the banned user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "photoURL",
+        "credits",
+        "totalTasksCompleted",
+        "referralCode",
+        "referralsCount",
+        "referralEarnings",
+        "lastDailyBonusDate",
+        "lastActionCampaignId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StarterCompletion": {
+      "title": "StarterCompletion",
+      "description": "Per-user receipt for a completed starter onboarding exchange task.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "taskId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["views", "likes", "subs"]
+        },
+        "reward": {
+          "type": "number"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "taskId", "type", "reward", "completedAt"]
+    },
+    "DailyStat": {
+      "title": "DailyStat",
+      "description": "Daily earned credits and completed task counts for the 7-day dashboard chart.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "creditsEarned": {
+          "type": "number"
+        },
+        "tasksCompleted": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "dateKey", "creditsEarned", "tasksCompleted", "updatedAt"]
+    },
+    "Campaign": {
+      "title": "Campaign",
+      "description": "Public YouTube exchange campaign (no PII stored).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "url": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 300,
+          "pattern": "^https://.*"
+        },
+        "youtubeId": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "type": {
+          "type": "string",
+          "enum": ["views", "likes", "subs"]
+        },
+        "reward": {
+          "type": "number"
+        },
+        "costPerUnit": {
+          "type": "number"
+        },
+        "watchSeconds": {
+          "type": "number",
+          "description": "Required watch duration in seconds for views/likes campaigns (0 for subs, 20 to 200 in multiples of 20)."
+        },
+        "target": {
+          "type": "number"
+        },
+        "current": {
+          "type": "number"
+        },
+        "totalCost": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "paused", "completed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "ownerName",
+        "title",
+        "url",
+        "youtubeId",
+        "type",
+        "reward",
+        "costPerUnit",
+        "target",
+        "current",
+        "totalCost",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CampaignCompletion": {
+      "title": "CampaignCompletion",
+      "description": "Immutable receipt proving a user completed a community campaign once.",
+      "type": "object",
+      "properties": {
+        "campaignId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["views", "likes", "subs"]
+        },
+        "reward": {
+          "type": "number"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["campaignId", "userId", "type", "reward", "completedAt"]
+    },
+    "CreditTransaction": {
+      "title": "CreditTransaction",
+      "description": "Immutable ledger entry recording credits earned, spent, or rewarded.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "welcome",
+            "earn_view",
+            "earn_like",
+            "earn_sub",
+            "campaign_spend",
+            "campaign_refund",
+            "daily_bonus",
+            "referral",
+            "credit_purchase",
+            "voucher_redeem",
+            "promo_redeem",
+            "admin_adjustment"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "amount", "kind", "label", "createdAt"]
+    },
+    "RechargeRequest": {
+      "title": "RechargeRequest",
+      "description": "User credit top-up purchase request awaiting admin confirmation.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "packageId": {
+          "type": "string",
+          "enum": ["starter", "growth", "pro", "scale"]
+        },
+        "credits": {
+          "type": "number"
+        },
+        "priceCents": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["vodafone_cash", "instapay", "bank_transfer", "paypal"]
+        },
+        "senderReference": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "transferRef": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "hasProof": {
+          "type": "boolean",
+          "description": "True when a transfer receipt image is attached in the proofs subcollection."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "ownerName",
+        "packageId",
+        "credits",
+        "priceCents",
+        "paymentMethod",
+        "senderReference",
+        "transferRef",
+        "note",
+        "status",
+        "adminNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VoucherCode": {
+      "title": "VoucherCode",
+      "description": "Single-use prepaid recharge code created by admin and redeemed atomically by a creator.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "credits": {
+          "type": "number"
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "used": {
+          "type": "boolean"
+        },
+        "usedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "usedDate": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "code",
+        "credits",
+        "createdBy",
+        "used",
+        "usedBy",
+        "usedDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CompletedTarget": {
+      "title": "CompletedTarget",
+      "description": "Immutable per-user lock for a normalized YouTube video or channel target per task type, preventing duplicate subscriptions and rewards across recreated campaigns.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetKey": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["views", "likes", "subs"]
+        },
+        "sourceId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "targetKey", "type", "sourceId", "completedAt"]
+    },
+    "RechargeProof": {
+      "title": "RechargeProof",
+      "description": "Private compressed transfer receipt image attached to a recharge request (owner and admin only).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "requestId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/jpeg", "image/png", "image/webp"]
+        },
+        "dataUrl": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 220000
+        },
+        "sizeBytes": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "requestId", "mimeType", "dataUrl", "sizeBytes", "createdAt"]
+    },
+    "CancellationRequest": {
+      "title": "CancellationRequest",
+      "description": "User request to cancel an active or paused campaign and refund remaining credits pending admin approval.",
+      "type": "object",
+      "properties": {
+        "campaignId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "campaignTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "type": {
+          "type": "string",
+          "enum": ["views", "likes", "subs"]
+        },
+        "current": { "type": "number" },
+        "target": { "type": "number" },
+        "costPerUnit": { "type": "number" },
+        "refundAmount": { "type": "number" },
+        "reason": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "campaignId",
+        "campaignTitle",
+        "ownerId",
+        "ownerName",
+        "type",
+        "current",
+        "target",
+        "costPerUnit",
+        "refundAmount",
+        "reason",
+        "status",
+        "adminNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyBonusConfig": {
+      "title": "DailyBonusConfig",
+      "description": "Platform daily gift configuration and temporary promotional offer managed by admin.",
+      "type": "object",
+      "properties": {
+        "baseAmount": { "type": "number" },
+        "offerAmount": { "type": "number" },
+        "offerTitle": { "type": "string", "maxLength": 100 },
+        "active": { "type": "boolean" },
+        "expiresDate": { "type": "string", "maxLength": 10 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "baseAmount",
+        "offerAmount",
+        "offerTitle",
+        "active",
+        "expiresDate",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "PricingConfig": {
+      "title": "PricingConfig",
+      "description": "Platform dynamic credit pricing, packages, service unit costs/rewards, and currency exchange rates managed by admin.",
+      "type": "object",
+      "properties": {
+        "viewsCost": { "type": "number" },
+        "viewsReward": { "type": "number" },
+        "likesCost": { "type": "number" },
+        "likesReward": { "type": "number" },
+        "subsCost": { "type": "number" },
+        "subsReward": { "type": "number" },
+        "rewardRatioPercent": { "type": "number" },
+        "starterCredits": { "type": "number" },
+        "starterPriceCents": { "type": "number" },
+        "growthCredits": { "type": "number" },
+        "growthPriceCents": { "type": "number" },
+        "proCredits": { "type": "number" },
+        "proPriceCents": { "type": "number" },
+        "scaleCredits": { "type": "number" },
+        "scalePriceCents": { "type": "number" },
+        "egpRate": { "type": "number" },
+        "sarRate": { "type": "number" },
+        "aedRate": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "viewsCost",
+        "viewsReward",
+        "likesCost",
+        "likesReward",
+        "subsCost",
+        "subsReward",
+        "rewardRatioPercent",
+        "starterCredits",
+        "starterPriceCents",
+        "growthCredits",
+        "growthPriceCents",
+        "proCredits",
+        "proPriceCents",
+        "scaleCredits",
+        "scalePriceCents",
+        "egpRate",
+        "sarRate",
+        "aedRate",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "PromoCode": {
+      "title": "PromoCode",
+      "description": "Multi-use promotional code created by admin for encouraging members (one redemption per user).",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "label": { "type": "string", "maxLength": 120 },
+        "credits": { "type": "number" },
+        "maxUses": { "type": "number" },
+        "usedCount": { "type": "number" },
+        "active": { "type": "boolean" },
+        "expiresDate": { "type": "string", "maxLength": 10 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "code",
+        "label",
+        "credits",
+        "maxUses",
+        "usedCount",
+        "active",
+        "expiresDate",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PromoRedemption": {
+      "title": "PromoRedemption",
+      "description": "Immutable per-user receipt preventing repeat redemption of the same promo code.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 32 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "credits": { "type": "number" },
+        "redeemedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "userId", "credits", "redeemedAt"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Delegated admin/moderator account with granular assigned permissions managed solely by the super admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "roleLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "permissions": {
+          "type": "array",
+          "description": "Allowed admin tasks: recharges, users, campaigns, cancellations, offers, pricing."
+        },
+        "active": { "type": "boolean" },
+        "note": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "addedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "roleLabel",
+        "permissions",
+        "active",
+        "note",
+        "addedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Private creator profiles and credit balances (PII restricted to owner and admin)."
+    },
+    "/users/{userId}/starterCompletions/{taskId}": {
+      "schema": { "$ref": "StarterCompletion" },
+      "description": "Completed onboarding starter exchange tasks for a user."
+    },
+    "/users/{userId}/completedTargets/{targetKey}": {
+      "schema": { "$ref": "CompletedTarget" },
+      "description": "Immutable normalized YouTube target locks preventing repeat subscriptions or rewards per user."
+    },
+    "/users/{userId}/dailyStats/{dateKey}": {
+      "schema": { "$ref": "DailyStat" },
+      "description": "Per-day earned credits and completed tasks for analytics chart."
+    },
+    "/campaigns/{campaignId}": {
+      "schema": { "$ref": "Campaign" },
+      "description": "Community YouTube exchange campaigns."
+    },
+    "/campaigns/{campaignId}/completions/{userId}": {
+      "schema": { "$ref": "CampaignCompletion" },
+      "description": "Immutable per-user completion receipts preventing double rewards."
+    },
+    "/cancellationRequests/{requestId}": {
+      "schema": { "$ref": "CancellationRequest" },
+      "description": "Campaign cancellation and credit refund requests reviewed by admin."
+    },
+    "/platformConfig/{configId}": {
+      "schema": { "$ref": "DailyBonusConfig" },
+      "description": "Global platform configuration including daily bonus gift offers."
+    },
+    "/promoCodes/{codeId}": {
+      "schema": { "$ref": "PromoCode" },
+      "description": "Multi-use promotional codes created by admin."
+    },
+    "/promoCodes/{codeId}/redemptions/{userId}": {
+      "schema": { "$ref": "PromoRedemption" },
+      "description": "Immutable per-user redemption receipts for promo codes."
+    },
+    "/creditTransactions/{txId}": {
+      "schema": { "$ref": "CreditTransaction" },
+      "description": "Immutable credit ledger history scoped by ownerId."
+    },
+    "/rechargeRequests/{requestId}": {
+      "schema": { "$ref": "RechargeRequest" },
+      "description": "Credit purchase recharge requests submitted by users and reviewed by admin."
+    },
+    "/rechargeRequests/{requestId}/proofs/{proofId}": {
+      "schema": { "$ref": "RechargeProof" },
+      "description": "Private transfer receipt screenshot stored separately to keep list queries compact."
+    },
+    "/voucherCodes/{codeId}": {
+      "schema": { "$ref": "VoucherCode" },
+      "description": "Single-use prepaid recharge voucher codes."
+    },
+    "/staffMembers/{userId}": {
+      "schema": { "$ref": "StaffMember" },
+      "description": "Delegated admin/moderator assignments and permissions managed strictly by the super admin."
+    }
+  }
+}

@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>يوتيو-إكس | منصة تبادل مشاهدات ومشتركين يوتيوب</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js للرسوم البيانية -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        ytRed: '#FF0000',
+                        ytDarkRed: '#CC0000',
+                        ytBlack: '#0F0F0F',
+                        ytCardDark: '#1E1E1E',
+                        ytBorderDark: '#2E2E2E',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        /* تحسين شكل شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #555;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FF0000;
+        }
+        .toast-enter {
+            animation: slideIn 0.3s ease-out forwards;
+        }
+        .toast-exit {
+            animation: slideOut 0.3s ease-in forwards;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(-100%); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 dark:bg-ytBlack dark:text-gray-100 min-h-screen flex flex-col">
+
+    <!-- حاوية الإشعارات المنبثقة (Toast Notifications) -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-3 max-w-sm w-full px-4 pointer-events-none"></div>
+
+    <!-- ========================================== -->
+    <!-- واجهة تسجيل الدخول وإنشاء الحساب (Auth View) -->
+    <!-- ========================================== -->
+    <div id="auth-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-gray-100 via-white to-red-50 dark:from-[#0a0a0a] dark:via-[#141414] dark:to-[#1f0a0a]">
+        <div class="w-full max-w-md bg-white dark:bg-ytCardDark rounded-2xl shadow-2xl border border-gray-200 dark:border-ytBorderDark overflow-hidden">
+            <!-- الهيدر -->
+            <div class="p-8 text-center bg-gradient-to-b from-red-500/10 to-transparent">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-ytRed text-white shadow-lg shadow-red-500/30 mb-4">
+                    <i class="fa-brands fa-youtube text-3xl"></i>
+                </div>
+                <h1 class="text-3xl font-extrabold tracking-tight">يوتيو-<span class="text-ytRed">إكس</span></h1>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">منصة التبادل الذكي لمشاهدات ومشتركين وإعجابات يوتيوب</p>
+            </div>
+
+            <!-- التبويبات -->
+            <div class="flex border-b border-gray-200 dark:border-ytBorderDark px-6">
+                <button id="tab-login-btn" onclick="switchAuthTab('login')" class="flex-1 py-3 font-bold text-sm border-b-2 border-ytRed text-ytRed transition">تسجيل الدخول</button>
+                <button id="tab-register-btn" onclick="switchAuthTab('register')" class="flex-1 py-3 font-bold text-sm border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 transition">إنشاء حساب جديد</button>
+            </div>
+
+            <!-- زر المتابعة باستخدام Google (جديد) -->
+            <div class="px-6 pt-5 pb-1">
+                <button type="button" onclick="openGoogleModal()" class="w-full flex items-center justify-center gap-3 bg-white dark:bg-[#121212] hover:bg-gray-50 dark:hover:bg-[#1c1c1c] text-gray-700 dark:text-gray-100 border border-gray-300 dark:border-ytBorderDark font-bold py-3 px-4 rounded-xl shadow-sm transition transform active:scale-95">
+                    <!-- شعار Google الرسمي (SVG) -->
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                    </svg>
+                    <span>المتابعة باستخدام Google</span>
+                </button>
+                <div class="relative flex items-center py-3">
+                    <div class="flex-grow border-t border-gray-200 dark:border-ytBorderDark"></div>
+                    <span class="flex-shrink mx-3 text-xs text-gray-400 font-semibold">أو عبر البريد الإلكتروني</span>
+                    <div class="flex-grow border-t border-gray-200 dark:border-ytBorderDark"></div>
+                </div>
+            </div>
+
+            <!-- نموذج تسجيل الدخول -->
+            <form id="login-form" onsubmit="handleLogin(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold mb-1.5">البريد الإلكتروني</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-envelope absolute right-3.5 top-3.5 text-gray-400"></i>
+                        <input type="email" id="login-email" required placeholder="name@example.com" class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-gray-300 dark:border-ytBorderDark bg-gray-50 dark:bg-[#121212] focus:outline-none focus:ring-2 focus:ring-ytRed transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1.5">كلمة المرور</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute right-3.5 top-3.5 text-gray-400"></i>
+                        <input type="password" id="login-password" required placeholder="••••••••" class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-gray-300 dark:border-ytBorderDark bg-gray-50 dark:bg-[#121212] focus:outline-none focus:ring-2 focus:ring-ytRed transition">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-ytRed hover:bg-ytDarkRed text-white font-bold py-3 rounded-xl shadow-lg shadow-red-500/20 transition transform active:scale-95">
+                    دخول إلى المنصة
+                </button>
+                <div class="text-center text-xs text-gray-500 dark:text-gray-400 pt-2">
+                    للتجربة السريعة، يمكنك إنشاء حساب جديد وستحصل فوراً على <span class="text-ytRed font-bold">100 نقطة</span> هدية!
+                </div>
+            </form>
+
+            <!-- نموذج إنشاء حساب -->
+            <form id="register-form" onsubmit="handleRegister(event)" class="p-6 space-y-4 hidden">
+                <div>
+                    <label class="block text-sm font-semibold mb-1.5">الاسم الكامل / اسم القناة</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user absolute right-3.5 top-3.5 text-gray-400"></i>
+                        <input type="text" id="reg-name" required placeholder="أحمد محمد" class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-gray-300 dark:border-ytBorderDark bg-gray-50 dark:bg-[#121212] focus:outline-none focus:ring-2 focus:ring-ytRed transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1.5">البريد الإلكتروني</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-envelope absolute right-3.5 top-3.5 text-gray-400"></i>
+                        <input type="email" id="reg-email" required placeholder="name@example.com" class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-gray-300 dark:border-ytBorderDark bg-gray-50 dark:bg-[#121212] focus:outline-none focus:ring-2 focus:ring-ytRed transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1.5">كلمة المرور</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute right-3.5 top-3.5 text-gray-400"></i>
+                        <input type="password" id="reg-password" required minlength="6" placeholder="6 أحرف على الأقل" class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-gray-300 dark:border-ytBorderDark bg-gray-50 dark:bg-[#121212] focus:outline-none focus:ring-2 focus:ring-ytRed transition">
+                    </div>
+                </div>
+                <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-3 flex items-center gap-3 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+                    <i class="fa-solid fa-gift text-lg"></i>
+                    <span>هدية التسجيل: ستحصل على 100 كريدت مجاناً عند إنشاء حسابك!</span>
+                </div>
+                <button type="submit" class="w-full bg-ytRed hover:bg-ytDarkRed text-white font-bold py-3 rounded-xl shadow-lg shadow-red-500/20 transition transform active:scale-95">
+                    إنشاء الحساب والبدء
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- نافذة اختيار حساب Google (محاكاة رسمية) -->
+    <!-- ========================================== -->
+    <div id="google-auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-white dark:bg-[#202124] rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden animate-fade-in">
+            <!-- الهيدر -->
+            <div class="px-6 pt-6 pb-4 text-center border-b border-gray-100 dark:border-gray-700">
+                <div class="flex justify-between items-start">
+                    <div class="w-6"></div>
+                    <svg class="w-8 h-8 mx-auto mb-2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                    </svg>
+                    <button onclick="closeGoogleModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white">اختر حساباً</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">للمتابعة إلى <span class="font-bold text-ytRed">يوتيو-إكس (YouTubeBoost)</span></p>
+            </div>
+
+            <!-- قائمة الحسابات الجاهزة للتجربة -->
+            <div class="p-4 space-y-2">
+                <button onclick="loginWithGoogleAccount('أحمد محمود', 'ahmed.creator@gmail.com', 'from-blue-500 to-cyan-500')" class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700/60 transition text-right border border-transparent hover:border-gray-200 dark:hover:border-gray-600">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-cyan-500 text-white font-bold flex items-center justify-center text-lg shrink-0">أ</div>
+                    <div class="overflow-hidden flex-1">
+                        <div class="font-bold text-sm text-gray-900 dark:text-white truncate">أحمد محمود</div>
+                        <div class="text-xs text-gray-500 dark:text-gray-400 truncate">ahmed.creator@gmail.com</div>
+                    </div>
+                    <span class="text-[11px] bg-emerald-500/10 text-emerald-500 px-2 py-0.5 rounded-full font-bold">جاهز</span>
+                </button>
+
+                <button onclick="loginWithGoogleAccount('سارة علي', 'sara.vlogs@gmail.com', 'from-pink-500 to-rose-500')" class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700/60 transition text-right border border-transparent hover:border-gray-200 dark:hover:border-gray-600">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-pink-500 to-rose-500 text-white font-bold flex items-center justify-center text-lg shrink-0">س</div>
+                    <div class="overflow-hidden flex-1">
+                        <div class="font-bold text-sm text-gray-900 dark:text-white truncate">سارة علي</div>
+                        <div class="text-xs text-gray-500 dark:text-gray-400 truncate">sara.vlogs@gmail.com</div>
+                    </div>
+                    <span class="text-[11px] bg-emerald-500/10 text-emerald-500 px-2 py-0.5 rounded-full font-bold">جاهز</span>
+                </button>
+
+                <!-- فاصل لإدخال حساب مخصص -->
+                <div class="pt-3 border-t border-gray-200 dark:border-gray-700">
+                    <p class="text-xs font-bold text-gray-500 dark:text-gray-400 mb-2.5 px-1">أو أدخل حساب Google مخصص للتجربة:</p>
+                    <form onsubmit="handleCustomGoogleLogin(event)" class="space-y-2.5">
+                        <input type="text" id="google-custom-name" required placeholder="الاسم (مثال: محمد حسن)" class="w-full px-3.5 py-2 text-sm rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-[#171717] focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <input type="email" id="google-custom-email" required placeholder="بريد جوجل (example@gmail.com)" class="w-full px-3.5 py-2 text-sm rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-[#171717] focus:outline-none focus:ring-2 focus:ring-blue-500 dir-ltr text-left">
+                        <button type="submit" class="w-full bg-[#1a73e8] hover:bg-[#1557b0] text-white font-bold py-2.5 rounded-xl text-sm transition shadow-sm">
+                            تسجيل الدخول بهذا الحساب
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- تذييل النافذة -->
+            <div class="px-6 py-3 bg-gray-50 dark:bg-[#171717] text-[11px] text-gray-500 dark:text-gray-400 text-center border-t border-gray-100 dark:border-gray-700">
+                سيتم منح المستخدم الجديد <span class="font-bold text-emerald-500">100 كريدت</span> هدية ترحيبية فوراً.
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- التطبيق الرئيسي (Main App View) -->
+    <!-- ========================================== -->
+    <div id="app-view" class="hidden flex-1 flex flex-col lg:flex-row min-h-screen">
+
+        <!-- القائمة الجانبية (Sidebar) -->
+        <aside id="sidebar" class="fixed inset-y-0 right-0 z-40 w-64 bg-white dark:bg-[#161616] border-l border-gray-200 dark:border-ytBorderDark transform translate-x-full lg:translate-x-0 lg:static transition-transform duration-300 flex flex-col">
+            <!-- شعار الموقع -->
+            <div class="h-16 flex items-center justify-between px-5 border-b border-gray-200 dark:border-ytBorderDark">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-ytRed text-white flex items-center justify-center shadow-md shadow-red-500/20">
+                        <i class="fa-brands fa-youtube text-xl"></i>
+                    </div>
+                    <span class="text-xl font-extrabold">يوتيو-<span class="text-ytRed">إكس</span></span>
+                </div>
+                <button onclick="toggleSidebar()" class="lg:hidden text-gray-500 hover:text-ytRed">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <!-- روابط التنقل -->
+            <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+                <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition">
+                    <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                    <span>لوحة التحكم</span>
+                </button>
+                <button onclick="navigate('earn')" data-nav="earn" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition">
+                    <i class="fa-solid fa-coins w-5 text-center"></i>
+                    <span>كسب النقاط</span>
+                    <span class="mr-auto bg-ytRed/10 text-ytRed text-[11px] px-2 py-0.5 rounded-full font-extrabold">مهام</span>
+                </button>
+                <button onclick="navigate('add-campaign')" data-nav="add-campaign" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition">
+                    <i class="fa-solid fa-circle-plus w-5 text-center"></i>
+                    <span>إضافة حملة جديدة</span>
+                </button>
+                <button onclick="navigate('my-campaigns')" data-nav="my-campaigns" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition">
+                    <i class="fa-solid fa-list-check w-5 text-center"></i>
+                    <span>حملاتي</span>
+                </button>
+                <button onclick="navigate('referrals')" data-nav="referrals" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition">
+                    <i class="fa-solid fa-gift w-5 text-center"></i>
+                    <span>الإحالة والمكافأة</span>
+                </button>
+                <button onclick="navigate('dev-settings')" data-nav="dev-settings" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition">
+                    <i class="fa-solid fa-code w-5 text-center"></i>
+                    <span>إعدادات المطور</span>
+                    <span class="mr-auto bg-blue-500/10 text-blue-500 text-[10px] px-2 py-0.5 rounded-full font-bold">Firebase</span>
+                </button>
+            </nav>
+
+            <!-- بطاقة المستخدم وتسجيل الخروج -->
+            <div class="p-4 border-t border-gray-200 dark:border-ytBorderDark">
+                <div class="bg-gray-100 dark:bg-ytCardDark rounded-xl p-3 flex items-center gap-3 mb-3">
+                    <div class="relative shrink-0">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-ytRed to-orange-500 text-white font-bold flex items-center justify-center text-lg" id="user-avatar">أ</div>
+                        <!-- شارة Google في القائمة الجانبية -->
+                        <span id="sidebar-google-badge" class="hidden absolute -bottom-1 -left-1 w-4 h-4 rounded-full bg-white shadow flex items-center justify-center border border-gray-200" title="مرتبط بـ Google">
+                            <svg class="w-2.5 h-2.5" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+                        </span>
+                    </div>
+                    <div class="overflow-hidden">
+                        <div class="font-bold text-sm truncate" id="sidebar-user-name">المستخدم</div>
+                        <div class="text-xs text-gray-500 dark:text-gray-400 truncate" id="sidebar-user-email">email@example.com</div>
+                    </div>
+                </div>
+                <button onclick="logout()" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold text-red-500 hover:bg-red-500/10 transition">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>تسجيل الخروج</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- طبقة تغطية للموبايل عند فتح القائمة -->
+        <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden"></div>
+
+        <!-- المحتوى الرئيسي -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- الشريط العلوي (Header) -->
+            <header class="h-16 bg-white/80 dark:bg-[#161616]/80 backdrop-blur-md border-b border-gray-200 dark:border-ytBorderDark sticky top-0 z-20 px-4 lg:px-8 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <!-- عرض حساب المستخدم في الشريط العلوي مع شارة Google -->
+                    <div class="hidden sm:flex items-center gap-2 bg-gray-100 dark:bg-ytCardDark pl-3 pr-1.5 py-1 rounded-full border border-gray-200 dark:border-ytBorderDark">
+                        <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-ytRed to-orange-500 text-white font-bold flex items-center justify-center text-xs" id="header-user-avatar">أ</div>
+                        <span id="header-user-name" class="text-xs font-bold max-w-[110px] truncate">المستخدم</span>
+                        <span id="header-google-badge" class="hidden items-center gap-1 bg-white dark:bg-[#121212] text-[10px] font-bold px-2 py-0.5 rounded-full border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200">
+                            <svg class="w-3 h-3" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+                            Google
+                        </span>
+                    </div>
+
+                    <!-- رصيد النقاط -->
+                    <div class="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 px-3.5 py-1.5 rounded-full font-extrabold text-sm">
+                        <i class="fa-solid fa-coins"></i>
+                        <span id="header-credits">0</span>
+                        <span class="hidden sm:inline text-xs font-semibold">كريدت</span>
+                    </div>
+
+                    <!-- زر الوضع الليلي / النهاري -->
+                    <button onclick="toggleTheme()" class="w-10 h-10 rounded-full bg-gray-100 dark:bg-ytCardDark hover:bg-gray-200 dark:hover:bg-[#2a2a2a] flex items-center justify-center transition" title="تبديل المظهر">
+                        <i id="theme-icon" class="fa-solid fa-sun text-amber-400"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- منطقة الصفحات -->
+            <main class="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto">
+
+                <!-- 1. قسم لوحة التحكم (Dashboard) -->
+                <section id="section-dashboard" class="app-section space-y-6">
+                    <!-- بطاقة ترحيب سريعة -->
+                    <div class="bg-gradient-to-l from-ytRed to-red-700 rounded-2xl p-6 text-white shadow-xl shadow-red-500/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center flex-wrap gap-2 mb-1">
+                                <h3 class="text-2xl font-extrabold">مرحباً بك، <span id="dash-user-name">بطل</span>! 👋</h3>
+                                <span id="dash-google-badge" class="hidden items-center gap-1.5 bg-white text-gray-800 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+                                    مرتبط بـ Google
+                                </span>
+                            </div>
+                            <p class="text-red-100 text-sm">اجمع المزيد من النقاط الآن وحولها إلى مشاهدات ومشتركين حقيقيين لقناتك على يوتيوب.</p>
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="navigate('earn')" class="bg-white text-ytRed hover:bg-red-50 font-bold px-5 py-2.5 rounded-xl text-sm shadow transition">
+                                <i class="fa-solid fa-play ml-1"></i> ابدأ كسب النقاط
+                            </button>
+                            <button onclick="navigate('add-campaign')" class="bg-black/25 hover:bg-black/40 text-white font-bold px-5 py-2.5 rounded-xl text-sm border border-white/20 transition">
+                                <i class="fa-solid fa-plus ml-1"></i> حملة جديدة
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- بطاقات الإحصائيات -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                        <div class="bg-white dark:bg-ytCardDark p-5 rounded-2xl border border-gray-200 dark:border-ytBorderDark shadow-sm flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-coins"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400 font-semibold">رصيد الكريدت الحالي</div>
+                                <div class="text-2xl font-extrabold" id="stat-credits">0</div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-ytCardDark p-5 rounded-2xl border border-gray-200 dark:border-ytBorderDark shadow-sm flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-bullhorn"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400 font-semibold">الحملات النشطة</div>
+                                <div class="text-2xl font-extrabold" id="stat-active-campaigns">0</div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-ytCardDark p-5 rounded-2xl border border-gray-200 dark:border-ytBorderDark shadow-sm flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-eye"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400 font-semibold">إجمالي المشاهدات المكتسبة</div>
+                                <div class="text-2xl font-extrabold" id="stat-views">0</div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-ytCardDark p-5 rounded-2xl border border-gray-200 dark:border-ytBorderDark shadow-sm flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-ytRed/10 text-ytRed flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400 font-semibold">المشتركين / الإعجابات</div>
+                                <div class="text-2xl font-extrabold" id="stat-subs">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- الرسم البياني وآخر النشاطات -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 bg-white dark:bg-ytCardDark p-6 rounded-2xl border border-gray-200 dark:border-ytBorderDark shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <h4 class="font-bold text-base">أداء التفاعل الأسبوعي</h4>
+                                <span class="text-xs text-gray-500 bg-gray-100 dark:bg-[#121212] px-3 py-1 rounded-full">آخر 7 أيام</span>
+                            </div>
+                            <div class="h-64 relative">
+                                <canvas id="performanceChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-ytCardDark p-6 rounded-2xl border border-gray-200 dark:border-ytBorderDark shadow-sm flex flex-col">
+                            <h4 class="font-bold text-base mb-4">آخر الحملات</h4>
+                            <div id="dash-recent-campaigns" class="space-y-3 flex-1">
+                                <!-- تملأ بالـ JS -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. قسم كسب النقاط (Earn Credits) -->
+                <section id="section-earn" class="app-section hidden space-y-6">
+                    <!-- تبويبات المهام -->
+                    <div class="bg-white dark:bg-ytCardDark p-2 rounded-2xl border border-gray-200 dark:border-ytBorderDark inline-flex flex-wrap gap-2">
+                        <button onclick="switchEarnTab('views')" id="earn-tab-views" class="earn-tab-btn px-5 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-eye"></i> تبادل المشاهدات (+15)
+                        </button>
+                        <button onclick="switchEarnTab('likes')" id="earn-tab-likes" class="earn-tab-btn px-5 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-thumbs-up"></i> تبادل الإعجابات (+10)
+                        </button>
+                        <button onclick="switchEarnTab('subs')" id="earn-tab-subs" class="earn-tab-btn px-5 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-user-plus"></i> تبادل المشتركين (+25)
+                        </button>
+                    </div>
+
+                    <!-- محتوى تبويب المشاهدات -->
+                    <div id="earn-content-views" class="earn-content space-y-6">
+                        <!-- مشغل الفيديو المدمج عند اختيار فيديو -->
+                        <div id="video-player-container" class="hidden bg-white dark:bg-ytCardDark rounded-2xl border border-ytRed/40 p-5 shadow-lg">
+                            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
+                                <div>
+                                    <h4 id="active-video-title" class="font-bold text-lg">عنوان الفيديو</h4>
+                                    <p class="text-xs text-gray-500">شاهد الفيديو حتى انتهاء العد التنازلي للحصول على النقاط تلقائياً</p>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <div class="bg-ytRed text-white px-4 py-2 rounded-xl font-extrabold text-sm flex items-center gap-2">
+                                        <i class="fa-solid fa-clock animate-spin-slow"></i>
+                                        <span>المتبقي: <span id="timer-seconds">30</span> ثانية</span>
+                                    </div>
+                                    <button onclick="closeVideoPlayer()" class="bg-gray-200 dark:bg-[#2a2a2a] hover:bg-gray-300 dark:hover:bg-[#3a3a3a] px-3 py-2 rounded-xl text-sm font-bold">إلغاء</button>
+                                </div>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-2.5 mb-4 overflow-hidden">
+                                <div id="timer-progress" class="bg-ytRed h-2.5 rounded-full transition-all duration-1000" style="width: 0%"></div>
+                            </div>
+                            <div class="aspect-video w-full max-w-3xl mx-auto rounded-xl overflow-hidden bg-black">
+                                <iframe id="yt-iframe" class="w-full h-full" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            </div>
+                        </div>
+
+                        <!-- قائمة الفيديوهات المتاحة -->
+                        <div id="views-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+                    </div>
+
+                    <!-- محتوى تبويب الإعجابات -->
+                    <div id="earn-content-likes" class="earn-content hidden">
+                        <div id="likes-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+                    </div>
+
+                    <!-- محتوى تبويب المشتركين -->
+                    <div id="earn-content-subs" class="earn-content hidden">
+                        <div id="subs-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+                    </div>
+                </section>
+
+                <!-- 3. قسم إضافة حملة (Add Campaign) -->
+                <section id="section-add-campaign" class="app-section hidden">
+                    <div class="max-w-2xl mx-auto bg-white dark:bg-ytCardDark rounded-2xl border border-gray-200 dark:border-ytBorderDark shadow-sm p-6 lg:p-8">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-12 h-12 rounded-2xl bg-ytRed/10 text-ytRed flex items-center justify-center text-2xl">
+                                <i class="fa-solid fa-rocket"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-extrabold">إنشاء حملة جديدة</h3>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">حوّل نقاطك إلى تفاعل حقيقي لفيديوهاتك وقناتك</p>
+                            </div>
+                        </div>
+
+                        <form id="campaign-form" onsubmit="handleCreateCampaign(event)" class="space-y-5">
+                            <div>
+                                <label class="block text-sm font-bold mb-2">عنوان الحملة (للتعرف عليها بسهولة)</label>
+                                <input type="text" id="camp-title" required placeholder="مثال: مراجعة آيفون الجديد - فيديو القناة" class="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-ytBorderDark bg-gray-50 dark:bg-[#121212] focus:outline-none focus:ring-2 focus:ring-ytRed">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-bold mb-2">رابط فيديو أو قناة يوتيوب</label>
+                                <div class="relative">
+                                    <i class="fa-brands fa-youtube absolute right-3.5 top-3.5 text-ytRed text-lg"></i>
+                                    <input type="url" id="camp-url" required placeholder="https://www.youtube.com/watch?v=..." class="w-full pr-11 pl-4 py-3 rounded-xl border border-gray-300 dark:border-ytBorderDark bg-gray-50 dark:bg-[#121212] focus:outline-none focus:ring-2 focus:ring-ytRed dir-ltr text-left">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-bold mb-2">نوع الخدمة</label>
+                                    <select id="camp-type" onchange="calculateCost()" class="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-ytBorderDark bg-gray-50 dark:bg-[#121212] focus:outline-none focus:ring-2 focus:ring-ytRed font-semibold">
+                                        <option value="views">مشاهدات فيديو (15 كريدت / مشاهدة)</option>
+                                        <option value="likes">إعجابات فيديو (10 كريدت / إعجاب)</option>
+                                        <option value="subs">مشتركين قناة (25 كريدت / مشترك)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold mb-2">العدد المطلوب</label>
+                                    <input type="number" id="camp-qty" min="1" max="1000" value="5" oninput="calculateCost()" required class="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-ytBorderDark bg-gray-50 dark:bg-[#121212] focus:outline-none focus:ring-2 focus:ring-ytRed font-bold">
+                                </div>
+                            </div>
+
+                            <!-- ملخص التكلفة -->
+                            <div class="bg-gray-100 dark:bg-[#121212] rounded-2xl p-4 border border-gray-200 dark:border-ytBorderDark flex items-center justify-between">
+                                <div>
+                                    <div class="text-xs text-gray-500 font-semibold">التكلفة الإجمالية للحملة</div>
+                                    <div class="text-xs text-gray-400 mt-0.5">رصيدك الحالي: <span id="camp-current-credits" class="font-bold text-amber-500">0</span> كريدت</div>
+                                </div>
+                                <div class="text-2xl font-extrabold text-ytRed flex items-center gap-1.5">
+                                    <span id="camp-total-cost">75</span>
+                                    <i class="fa-solid fa-coins text-lg"></i>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full bg-ytRed hover:bg-ytDarkRed text-white font-bold py-3.5 rounded-xl shadow-lg shadow-red-500/20 transition transform active:scale-95 text-base">
+                                <i class="fa-solid fa-paper-plane ml-2"></i> إطلاق الحملة وخصم النقاط
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 4. قسم حملاتي (My Campaigns) -->
+                <section id="section-my-campaigns" class="app-section hidden space-y-6">
+                    <div class="bg-white dark:bg-ytCardDark rounded-2xl border border-gray-200 dark:border-ytBorderDark shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-gray-200 dark:border-ytBorderDark flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <h3 class="font-extrabold text-lg">إدارة حملاتي</h3>
+                            <button onclick="navigate('add-campaign')" class="bg-ytRed hover:bg-ytDarkRed text-white text-sm font-bold px-4 py-2 rounded-xl transition">
+                                <i class="fa-solid fa-plus ml-1"></i> إضافة حملة
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right text-sm">
+                                <thead class="bg-gray-50 dark:bg-[#161616] text-gray-500 dark:text-gray-400 font-bold border-b border-gray-200 dark:border-ytBorderDark">
+                                    <tr>
+                                        <th class="px-5 py-4">الحملة</th>
+                                        <th class="px-5 py-4">النوع</th>
+                                        <th class="px-5 py-4">التقدم</th>
+                                        <th class="px-5 py-4">الحالة</th>
+                                        <th class="px-5 py-4">التكلفة</th>
+                                        <th class="px-5 py-4 text-center">إجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="campaigns-table-body" class="divide-y divide-gray-200 dark:divide-ytBorderDark">
+                                    <!-- تملأ بالـ JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. قسم الإحالة والمكافأة اليومية (Referrals & Bonus) -->
+                <section id="section-referrals" class="app-section hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- المكافأة اليومية -->
+                        <div class="bg-white dark:bg-ytCardDark rounded-2xl border border-gray-200 dark:border-ytBorderDark p-6 text-center flex flex-col items-center justify-center shadow-sm">
+                            <div class="w-20 h-20 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center text-4xl mb-4">
+                                <i class="fa-solid fa-gift"></i>
+                            </div>
+                            <h3 class="text-xl font-extrabold mb-2">المكافأة اليومية المجانية</h3>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 max-w-sm mb-6">قم بتسجيل الدخول يومياً والمطالبة بـ <span class="text-amber-500 font-bold">50 كريدت</span> مجانية لتعزيز حملاتك!</p>
+                            <button id="daily-bonus-btn" onclick="claimDailyBonus()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-8 py-3 rounded-xl shadow-lg shadow-amber-500/20 transition transform active:scale-95">
+                                المطالبة بـ 50 نقطة الآن
+                            </button>
+                            <p id="daily-bonus-status" class="text-xs text-gray-400 mt-3"></p>
+                        </div>
+
+                        <!-- رابط الإحالة -->
+                        <div class="bg-white dark:bg-ytCardDark rounded-2xl border border-gray-200 dark:border-ytBorderDark p-6 shadow-sm flex flex-col justify-center">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center text-xl">
+                                    <i class="fa-solid fa-share-nodes"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-extrabold">دعوة الأصدقاء (الإحالة)</h3>
+                                    <p class="text-xs text-gray-500">اربح 100 كريدت عن كل صديق يسجل عبر رابطك!</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 mt-2">
+                                <input id="referral-link-input" type="text" readonly class="flex-1 px-4 py-3 rounded-xl border border-gray-300 dark:border-ytBorderDark bg-gray-50 dark:bg-[#121212] text-sm font-mono dir-ltr text-left">
+                                <button onclick="copyReferralLink()" class="bg-ytRed hover:bg-ytDarkRed text-white font-bold px-5 py-3 rounded-xl transition flex items-center gap-2">
+                                    <i class="fa-solid fa-copy"></i>
+                                    <span class="hidden sm:inline">نسخ</span>
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 mt-6">
+                                <div class="bg-gray-50 dark:bg-[#121212] p-4 rounded-xl text-center">
+                                    <div class="text-xs text-gray-500">عدد الإحالات</div>
+                                    <div class="text-2xl font-extrabold text-blue-500 mt-1">3</div>
+                                </div>
+                                <div class="bg-gray-50 dark:bg-[#121212] p-4 rounded-xl text-center">
+                                    <div class="text-xs text-gray-500">أرباح الإحالات</div>
+                                    <div class="text-2xl font-extrabold text-emerald-500 mt-1">300</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. قسم إعدادات المطور (Firebase Google Auth) -->
+                <section id="section-dev-settings" class="app-section hidden space-y-6">
+                    <div class="bg-white dark:bg-ytCardDark rounded-2xl border border-gray-200 dark:border-ytBorderDark p-6 lg:p-8 shadow-sm">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-blue-500/10 text-blue-500 flex items-center justify-center text-2xl">
+                                <i class="fa-solid fa-code"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-extrabold">إعدادات المطور: تفعيل تسجيل الدخول الحقيقي بـ Google</h3>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">إرشادات وكود ربط Firebase Auth (GoogleAuthProvider) للموقع عند رفعه على الاستضافة</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4 text-sm text-gray-700 dark:text-gray-300">
+                            <div class="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4 text-blue-700 dark:text-blue-300">
+                                <i class="fa-solid fa-circle-info ml-1"></i>
+                                يعمل زر Google حالياً بوضع <strong>المحاكاة التفاعلية (Demo Mode)</strong> حتى تتمكن من تجربة إنشاء الحساب وحفظ النقاط فوراً. لتفعيل الدخول الحقيقي بحسابات Google، اتبع الخطوات التالية:
+                            </div>
+
+                            <ol class="list-decimal list-inside space-y-2 leading-relaxed">
+                                <li>أنشئ مشروعاً مجانياً على <span class="font-bold">Firebase Console</span> ثم فعّل خدمة <span class="font-bold">Authentication &gt; Sign-in method &gt; Google</span>.</li>
+                                <li>أضف نطاق موقعك (Domain) في قائمة <span class="font-bold">Authorized domains</span> داخل إعدادات المصادقة.</li>
+                                <li>انسخ الكود التالي وأضفه إلى ملف المشروع لاستبدال المحاكاة بتسجيل الدخول الرسمي:</li>
+                            </ol>
+
+                            <pre dir="ltr" class="bg-[#0d1117] text-gray-100 p-4 rounded-xl overflow-x-auto text-xs font-mono leading-relaxed border border-gray-800"><code>&lt;script type="module"&gt;
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const provider = new GoogleAuthProvider();
+
+  window.realGoogleSignIn = async () => {
+    try {
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user; // displayName, email, photoURL
+      loginWithGoogleAccount(user.displayName, user.email, 'from-blue-500 to-indigo-600');
+    } catch (error) {
+      showToast('فشل تسجيل الدخول بجوجل: ' + error.message, 'error');
+    }
+  };
+&lt;/script&gt;</code></pre>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // البيانات التجريبية وإعدادات التطبيق
+        // ==========================================
+        const COSTS = { views: 15, likes: 10, subs: 25 };
+        const REWARDS = { views: 15, likes: 10, subs: 25 };
+
+        // فيديوهات تجريبية لقسم تبادل المشاهدات
+        const SAMPLE_VIDEOS = [
+            { id: 'v1', title: 'أسرار المونتاج الاحترافي للمبتدئين في 10 دقائق', channel: 'أكاديمية المبدعين', duration: 15, ytId: 'M7lc1UVf-VE', thumb: 'https://placehold.co/600x340/1e1e1e/ff0000?text=Editing+Tutorial' },
+            { id: 'v2', title: 'مراجعة شاملة لأفضل كاميرا لصناع المحتوى 2026', channel: 'تك عربي', duration: 15, ytId: 'aqz-KE-bpKQ', thumb: 'https://placehold.co/600x340/14213d/fca311?text=Camera+Review+2026' },
+            { id: 'v3', title: 'كيف تصل إلى أول 1000 مشترك على يوتيوب بسرعة؟', channel: 'نمو القنوات', duration: 15, ytId: 'tgbNymZ7vqY', thumb: 'https://placehold.co/600x340/2b2d42/edf2f4?text=1000+Subscribers' },
+            { id: 'v4', title: 'جولة في مكتبي الجديد لتطوير الألعاب والبرمجة', channel: 'كود ستوديو', duration: 15, ytId: 'M7lc1UVf-VE', thumb: 'https://placehold.co/600x340/0f172a/38bdf8?text=Desk+Setup+Tour' },
+        ];
+
+        // مهام الإعجابات
+        const SAMPLE_LIKES = [
+            { id: 'l1', title: 'أفضل 5 تطبيقات ذكاء اصطناعي مجانية', channel: 'مستقبل التقنية', url: 'https://youtube.com', thumb: 'https://placehold.co/600x340/1a1a2e/e94560?text=AI+Apps+2026' },
+            { id: 'l2', title: 'وصفة سريعة لتحضير قهوة مختصة في البيت', channel: 'باريستا العرب', url: 'https://youtube.com', thumb: 'https://placehold.co/600x340/3d2c2e/d4a373?text=Specialty+Coffee' },
+            { id: 'l3', title: 'ملخص رحلتي إلى الغردقة والبحر الأحمر', channel: 'رحالة', url: 'https://youtube.com', thumb: 'https://placehold.co/600x340/003049/00b4d8?text=Red+Sea+Vlog' },
+        ];
+
+        // مهام المشتركين
+        const SAMPLE_SUBS = [
+            { id: 's1', name: 'تطوير الويب بالعربي', subsCount: '14.2K مشترك', desc: 'شروحات برمجة وتصميم مواقع عصرية خطوة بخطوة', avatar: 'ت', color: 'from-blue-500 to-indigo-600' },
+            { id: 's2', name: 'عالم الجيمينج والرياضة', subsCount: '8.7K مشترك', desc: 'بثوث مباشرة ومراجعات أحدث الألعاب يومياً', avatar: 'ع', color: 'from-red-500 to-orange-500' },
+            { id: 's3', name: 'طبخات سهلة وسريعة', subsCount: '22.5K مشترك', desc: 'أشهى الوصفات المنزلية بمكونات بسيطة واقتصادية', avatar: 'ط', color: 'from-emerald-500 to-teal-600' },
+        ];
+
+        let currentUser = null;
+        let usersDB = JSON.parse(localStorage.getItem('ytx_users')) || [];
+        let chartInstance = null;
+        let watchTimer = null;
+
+        // تهيئة التطبيق عند التحميل
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            const savedEmail = localStorage.getItem('ytx_current_user_email');
+            if (savedEmail) {
+                const found = usersDB.find(u => u.email === savedEmail);
+                if (found) {
+                    currentUser = found;
+                    showApp();
+                    return;
+                }
+            }
+            document.getElementById('auth-view').classList.remove('hidden');
+        });
+
+        // ==========================================
+        // نظام المظهر (Dark / Light Mode)
+        // ==========================================
+        function initTheme() {
+            const savedTheme = localStorage.getItem('ytx_theme') || 'dark';
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-sun text-amber-400';
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-moon text-gray-700';
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('ytx_theme', isDark ? 'dark' : 'light');
+            document.getElementById('theme-icon').className = isDark
+                ? 'fa-solid fa-sun text-amber-400'
+                : 'fa-solid fa-moon text-gray-700';
+            if (chartInstance) renderChart();
+        }
+
+        // ==========================================
+        // الإشعارات المنبثقة (Toast)
+        // ==========================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-red-600 text-white',
+                info: 'bg-blue-600 text-white',
+                warning: 'bg-amber-500 text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info',
+                warning: 'fa-triangle-exclamation'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-xl shadow-xl text-sm font-bold toast-enter ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-lg"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('toast-enter');
+                toast.classList.add('toast-exit');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // ==========================================
+        // المصادقة (Login / Register)
+        // ==========================================
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            const loginBtn = document.getElementById('tab-login-btn');
+            const regBtn = document.getElementById('tab-register-btn');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                loginBtn.classList.add('border-ytRed', 'text-ytRed');
+                loginBtn.classList.remove('border-transparent', 'text-gray-500');
+                regBtn.classList.remove('border-ytRed', 'text-ytRed');
+                regBtn.classList.add('border-transparent', 'text-gray-500');
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                regBtn.classList.add('border-ytRed', 'text-ytRed');
+                regBtn.classList.remove('border-transparent', 'text-gray-500');
+                loginBtn.classList.remove('border-ytRed', 'text-ytRed');
+                loginBtn.classList.add('border-transparent', 'text-gray-500');
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
+            const password = document.getElementById('reg-password').value;
+
+            if (usersDB.some(u => u.email === email)) {
+                showToast('هذا البريد الإلكتروني مسجل بالفعل!', 'error');
+                return;
+            }
+
+            const newUser = {
+                name,
+                email,
+                password,
+                credits: 100, // رصيد ترحيبي
+                totalViewsGained: 24,
+                totalSubsGained: 6,
+                completedLikes: [],
+                completedSubs: [],
+                lastDailyBonus: null,
+                campaigns: [
+                    {
+                        id: 'camp_demo_1',
+                        title: 'حملة تجريبية: أفضل نصائح اليوتيوب',
+                        url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+                        type: 'views',
+                        target: 20,
+                        current: 12,
+                        cost: 300,
+                        status: 'active'
+                    }
+                ]
+            };
+
+            usersDB.push(newUser);
+            currentUser = newUser;
+            saveDB();
+            localStorage.setItem('ytx_current_user_email', email);
+            showToast('تم إنشاء حسابك بنجاح! حصلت على 100 كريدت هدية 🎉', 'success');
+            showApp();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+
+            const user = usersDB.find(u => u.email === email && u.password === password);
+            if (!user) {
+                showToast('البريد الإلكتروني أو كلمة المرور غير صحيحة!', 'error');
+                return;
+            }
+
+            currentUser = user;
+            localStorage.setItem('ytx_current_user_email', email);
+            showToast(`أهلاً بعودتك، ${user.name}!`, 'success');
+            showApp();
+        }
+
+        // ==========================================
+        // تسجيل الدخول وإنشاء الحساب باستخدام Google (محاكاة)
+        // ملاحظة للمطور: للربط الحقيقي، استبدل الاستدعاء في openGoogleModal بـ signInWithPopup(auth, new GoogleAuthProvider())
+        // ==========================================
+        function openGoogleModal() {
+            const modal = document.getElementById('google-auth-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeGoogleModal() {
+            const modal = document.getElementById('google-auth-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleCustomGoogleLogin(e) {
+            e.preventDefault();
+            const name = document.getElementById('google-custom-name').value.trim();
+            const email = document.getElementById('google-custom-email').value.trim().toLowerCase();
+            if (!name || !email) return;
+            loginWithGoogleAccount(name, email, 'from-indigo-500 to-purple-600');
+        }
+
+        function loginWithGoogleAccount(name, email, avatarGradient = 'from-blue-500 to-cyan-500') {
+            closeGoogleModal();
+            email = email.toLowerCase();
+            let user = usersDB.find(u => u.email === email);
+
+            if (!user) {
+                // إنشاء حساب جديد مرتبط بـ Google مع هدية 100 كريدت
+                user = {
+                    name,
+                    email,
+                    password: null,
+                    provider: 'google',
+                    avatarGradient,
+                    credits: 100,
+                    totalViewsGained: 24,
+                    totalSubsGained: 6,
+                    completedLikes: [],
+                    completedSubs: [],
+                    lastDailyBonus: null,
+                    campaigns: [
+                        {
+                            id: 'camp_demo_1',
+                            title: 'حملة تجريبية: أفضل نصائح اليوتيوب',
+                            url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+                            type: 'views',
+                            target: 20,
+                            current: 12,
+                            cost: 300,
+                            status: 'active'
+                        }
+                    ]
+                };
+                usersDB.push(user);
+                showToast(`تم إنشاء حسابك عبر Google بنجاح! حصلت على 100 كريدت هدية 🎉`, 'success');
+            } else {
+                // تحديث ربط الحساب بـ Google إن لم يكن مرتبطاً
+                user.provider = 'google';
+                if (!user.avatarGradient) user.avatarGradient = avatarGradient;
+                showToast(`أهلاً بعودتك عبر Google، ${user.name}!`, 'success');
+            }
+
+            currentUser = user;
+            saveDB();
+            localStorage.setItem('ytx_current_user_email', email);
+            showApp();
+        }
+
+        function logout() {
+            closeVideoPlayer();
+            localStorage.removeItem('ytx_current_user_email');
+            currentUser = null;
+            document.getElementById('app-view').classList.add('hidden');
+            document.getElementById('auth-view').classList.remove('hidden');
+            showToast('تم تسجيل الخروج بنجاح', 'info');
+        }
+
+        function saveDB() {
+            const idx = usersDB.findIndex(u => u.email === currentUser.email);
+            if (idx !== -1) usersDB[idx] = currentUser;
+            localStorage.setItem('ytx_users', JSON.stringify(usersDB));
+        }
+
+        // ==========================================
+        // التنقل وعرض التطبيق
+        // ==========================================
+        function showApp() {
+            document.getElementById('auth-view').classList.add('hidden');
+            document.getElementById('app-view').classList.remove('hidden');
+            updateUI();
+            navigate('dashboard');
+            renderEarnTasks();
+            switchEarnTab('views');
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function navigate(sectionId) {
+            const titles = {
+                'dashboard': 'لوحة التحكم',
+                'earn': 'كسب النقاط (الكريدت)',
+                'add-campaign': 'إضافة حملة جديدة',
+                'my-campaigns': 'حملاتي',
+                'referrals': 'الإحالة والمكافأة اليومية',
+                'dev-settings': 'إعدادات المطور (Firebase Auth)'
+            };
+
+            document.querySelectorAll('.app-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`section-${sectionId}`).classList.remove('hidden');
+            document.getElementById('page-title').textContent = titles[sectionId] || '';
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.nav === sectionId) {
+                    btn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition bg-ytRed text-white shadow-md shadow-red-500/20';
+                } else {
+                    btn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-ytCardDark';
+                }
+            });
+
+            // إغلاق القائمة في الموبايل
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar.classList.contains('translate-x-full') && window.innerWidth < 1024) {
+                toggleSidebar();
+            }
+
+            if (sectionId === 'dashboard') {
+                renderChart();
+            } else if (sectionId === 'add-campaign') {
+                calculateCost();
+            } else if (sectionId === 'my-campaigns') {
+                renderCampaignsTable();
+            } else if (sectionId === 'referrals') {
+                updateReferralSection();
+            }
+        }
+
+        function updateUI() {
+            if (!currentUser) return;
+            const isGoogle = currentUser.provider === 'google';
+            const initial = currentUser.name.charAt(0).toUpperCase();
+            const gradient = currentUser.avatarGradient || 'from-ytRed to-orange-500';
+
+            document.getElementById('header-credits').textContent = currentUser.credits;
+            document.getElementById('stat-credits').textContent = currentUser.credits;
+            document.getElementById('camp-current-credits').textContent = currentUser.credits;
+            document.getElementById('sidebar-user-name').textContent = currentUser.name;
+            document.getElementById('sidebar-user-email').textContent = currentUser.email;
+            document.getElementById('dash-user-name').textContent = currentUser.name;
+
+            // تحديث الصورة الرمزية في القائمة الجانبية والشريط العلوي
+            const sidebarAvatar = document.getElementById('user-avatar');
+            sidebarAvatar.textContent = initial;
+            sidebarAvatar.className = `w-10 h-10 rounded-full bg-gradient-to-tr ${gradient} text-white font-bold flex items-center justify-center text-lg`;
+
+            const headerAvatar = document.getElementById('header-user-avatar');
+            if (headerAvatar) {
+                headerAvatar.textContent = initial;
+                headerAvatar.className = `w-7 h-7 rounded-full bg-gradient-to-tr ${gradient} text-white font-bold flex items-center justify-center text-xs`;
+            }
+            const headerName = document.getElementById('header-user-name');
+            if (headerName) headerName.textContent = currentUser.name;
+
+            // إظهار / إخفاء شارات Google
+            const sidebarBadge = document.getElementById('sidebar-google-badge');
+            const headerBadge = document.getElementById('header-google-badge');
+            const dashBadge = document.getElementById('dash-google-badge');
+
+            if (isGoogle) {
+                sidebarBadge?.classList.remove('hidden');
+                headerBadge?.classList.remove('hidden');
+                headerBadge?.classList.add('inline-flex');
+                dashBadge?.classList.remove('hidden');
+                dashBadge?.classList.add('inline-flex');
+            } else {
+                sidebarBadge?.classList.add('hidden');
+                headerBadge?.classList.add('hidden');
+                headerBadge?.classList.remove('inline-flex');
+                dashBadge?.classList.add('hidden');
+                dashBadge?.classList.remove('inline-flex');
+            }
+
+            const activeCamps = currentUser.campaigns.filter(c => c.status === 'active').length;
+            document.getElementById('stat-active-campaigns').textContent = activeCamps;
+            document.getElementById('stat-views').textContent = currentUser.totalViewsGained;
+            document.getElementById('stat-subs').textContent = currentUser.totalSubsGained;
+
+            renderRecentCampaigns();
+        }
+
+        // ==========================================
+        // الرسم البياني (Chart.js)
+        // ==========================================
+        function renderChart() {
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#9ca3af' : '#4b5563';
+            const gridColor = isDark ? '#2e2e2e' : '#e5e7eb';
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'],
+                    datasets: [{
+                        label: 'مشاهدات مكتسبة',
+                        data: [12, 19, 15, 28, 22, 35, 42],
+                        borderColor: '#FF0000',
+                        backgroundColor: 'rgba(255, 0, 0, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: textColor, font: { family: 'Cairo' } } }
+                    },
+                    scales: {
+                        x: { ticks: { color: textColor, font: { family: 'Cairo' } }, grid: { color: gridColor } },
+                        y: { ticks: { color: textColor, font: { family: 'Cairo' } }, grid: { color: gridColor } }
+                    }
+                }
+            });
+        }
+
+        function renderRecentCampaigns() {
+            const container = document.getElementById('dash-recent-campaigns');
+            if (currentUser.campaigns.length === 0) {
+                container.innerHTML = `<div class="text-center text-gray-500 text-sm py-8">لا توجد حملات حتى الآن.</div>`;
+                return;
+            }
+            const typeMap = { views: 'مشاهدات', likes: 'إعجابات', subs: 'مشتركين' };
+            container.innerHTML = currentUser.campaigns.slice(0, 3).map(c => {
+                const pct = Math.min(100, Math.round((c.current / c.target) * 100));
+                return `
+                    <div class="p-3.5 rounded-xl bg-gray-50 dark:bg-[#121212] border border-gray-200 dark:border-ytBorderDark">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="font-bold text-xs truncate max-w-[160px]">${c.title}</span>
+                            <span class="text-[11px] font-bold text-ytRed">${typeMap[c.type]}</span>
+                        </div>
+                        <div class="w-full bg-gray-200 dark:bg-gray-800 h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-ytRed h-1.5 rounded-full" style="width:${pct}%"></div>
+                        </div>
+                        <div class="flex justify-between text-[11px] text-gray-500 mt-1.5">
+                            <span>${c.current} / ${c.target}</span>
+                            <span>${pct}%</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // قسم كسب النقاط (Earn Credits)
+        // ==========================================
+        function switchEarnTab(tab) {
+            document.querySelectorAll('.earn-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`earn-content-${tab}`).classList.remove('hidden');
+
+            document.querySelectorAll('.earn-tab-btn').forEach(btn => {
+                btn.className = 'earn-tab-btn px-5 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#2a2a2a]';
+            });
+            document.getElementById(`earn-tab-${tab}`).className = 'earn-tab-btn px-5 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2 bg-ytRed text-white shadow';
+        }
+
+        function renderEarnTasks() {
+            // 1. المشاهدات
+            document.getElementById('views-list').innerHTML = SAMPLE_VIDEOS.map(v => `
+                <div class="bg-white dark:bg-ytCardDark rounded-2xl border border-gray-200 dark:border-ytBorderDark overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+                    <div class="relative aspect-video bg-black">
+                        <img src="${v.thumb}" alt="${v.title}" class="w-full h-full object-cover opacity-90">
+                        <span class="absolute bottom-2 right-2 bg-black/80 text-white text-xs font-bold px-2 py-1 rounded-lg">
+                            <i class="fa-solid fa-clock ml-1 text-amber-400"></i> ${v.duration} ثانية
+                        </span>
+                        <span class="absolute top-2 left-2 bg-ytRed text-white text-xs font-extrabold px-2.5 py-1 rounded-lg shadow">
+                            +${REWARDS.views} كريدت
+                        </span>
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h4 class="font-bold text-sm mb-1 line-clamp-2">${v.title}</h4>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">${v.channel}</p>
+                        </div>
+                        <button onclick="startWatching('${v.id}')" class="w-full bg-gray-900 dark:bg-white dark:text-black text-white hover:bg-ytRed dark:hover:bg-ytRed dark:hover:text-white font-bold py-2.5 rounded-xl text-sm transition">
+                            <i class="fa-solid fa-play ml-1"></i> مشاهدة وكسب النقاط
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            // 2. الإعجابات
+            document.getElementById('likes-list').innerHTML = SAMPLE_LIKES.map(item => {
+                const done = currentUser.completedLikes.includes(item.id);
+                return `
+                    <div class="bg-white dark:bg-ytCardDark rounded-2xl border border-gray-200 dark:border-ytBorderDark overflow-hidden shadow-sm flex flex-col">
+                        <div class="relative aspect-video">
+                            <img src="${item.thumb}" alt="${item.title}" class="w-full h-full object-cover">
+                            <span class="absolute top-2 left-2 bg-blue-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg">
+                                +${REWARDS.likes} كريدت
+                            </span>
+                        </div>
+                        <div class="p-4 flex-1 flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-bold text-sm mb-1">${item.title}</h4>
+                                <p class="text-xs text-gray-500 mb-4">${item.channel}</p>
+                            </div>
+                            <button onclick="completeLikeTask('${item.id}')" ${done ? 'disabled' : ''} class="w-full font-bold py-2.5 rounded-xl text-sm transition ${done ? 'bg-emerald-500/20 text-emerald-500 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 text-white'}">
+                                ${done ? '<i class="fa-solid fa-check ml-1"></i> تم التحقق' : '<i class="fa-solid fa-thumbs-up ml-1"></i> نفذ المهمة وتحقق'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 3. المشتركين
+            document.getElementById('subs-list').innerHTML = SAMPLE_SUBS.map(ch => {
+                const done = currentUser.completedSubs.includes(ch.id);
+                return `
+                    <div class="bg-white dark:bg-ytCardDark rounded-2xl border border-gray-200 dark:border-ytBorderDark p-5 shadow-sm flex flex-col items-center text-center">
+                        <div class="w-16 h-16 rounded-full bg-gradient-to-tr ${ch.color} text-white font-extrabold text-2xl flex items-center justify-center mb-3 shadow-lg">
+                            ${ch.avatar}
+                        </div>
+                        <h4 class="font-bold text-base">${ch.name}</h4>
+                        <span class="text-xs text-gray-500 mb-2">${ch.subsCount}</span>
+                        <p class="text-xs text-gray-400 mb-4">${ch.desc}</p>
+                        <div class="text-xs font-extrabold text-ytRed bg-ytRed/10 px-3 py-1 rounded-full mb-4">+${REWARDS.subs} كريدت</div>
+                        <button onclick="completeSubTask('${ch.id}')" ${done ? 'disabled' : ''} class="w-full font-bold py-2.5 rounded-xl text-sm transition ${done ? 'bg-emerald-500/20 text-emerald-500 cursor-not-allowed' : 'bg-ytRed hover:bg-ytDarkRed text-white'}">
+                            ${done ? '<i class="fa-solid fa-check ml-1"></i> تم الاشتراك' : '<i class="fa-solid fa-bell ml-1"></i> اشترك وتأكد الآن'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function startWatching(videoId) {
+            const video = SAMPLE_VIDEOS.find(v => v.id === videoId);
+            if (!video) return;
+
+            closeVideoPlayer();
+            const container = document.getElementById('video-player-container');
+            container.classList.remove('hidden');
+            container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            document.getElementById('active-video-title').textContent = video.title;
+            document.getElementById('yt-iframe').src = `https://www.youtube.com/embed/${video.ytId}?autoplay=1&mute=1`;
+
+            let timeLeft = video.duration;
+            const totalTime = video.duration;
+            document.getElementById('timer-seconds').textContent = timeLeft;
+            document.getElementById('timer-progress').style.width = '0%';
+
+            watchTimer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer-seconds').textContent = timeLeft;
+                const progress = ((totalTime - timeLeft) / totalTime) * 100;
+                document.getElementById('timer-progress').style.width = `${progress}%`;
+
+                if (timeLeft <= 0) {
+                    closeVideoPlayer();
+                    currentUser.credits += REWARDS.views;
+                    saveDB();
+                    updateUI();
+                    showToast(`أحسنت! تم إضافة +${REWARDS.views} كريدت إلى رصيدك.`, 'success');
+                }
+            }, 1000);
+        }
+
+        function closeVideoPlayer() {
+            if (watchTimer) {
+                clearInterval(watchTimer);
+                watchTimer = null;
+            }
+            document.getElementById('video-player-container').classList.add('hidden');
+            document.getElementById('yt-iframe').src = '';
+        }
+
+        function completeLikeTask(id) {
+            if (currentUser.completedLikes.includes(id)) return;
+            currentUser.completedLikes.push(id);
+            currentUser.credits += REWARDS.likes;
+            saveDB();
+            updateUI();
+            renderEarnTasks();
+            showToast(`تم التحقق من الإعجاب! حصلت على +${REWARDS.likes} كريدت.`, 'success');
+        }
+
+        function completeSubTask(id) {
+            if (currentUser.completedSubs.includes(id)) return;
+            currentUser.completedSubs.push(id);
+            currentUser.credits += REWARDS.subs;
+            saveDB();
+            updateUI();
+            renderEarnTasks();
+            showToast(`تم تأكيد الاشتراك! حصلت على +${REWARDS.subs} كريدت.`, 'success');
+        }
+
+        // ==========================================
+        // إضافة وإدارة الحملات (Campaigns)
+        // ==========================================
+        function calculateCost() {
+            const type = document.getElementById('camp-type').value;
+            const qty = Math.max(1, parseInt(document.getElementById('camp-qty').value) || 0);
+            const total = qty * COSTS[type];
+            document.getElementById('camp-total-cost').textContent = total;
+            return total;
+        }
+
+        function handleCreateCampaign(e) {
+            e.preventDefault();
+            const title = document.getElementById('camp-title').value.trim();
+            const url = document.getElementById('camp-url').value.trim();
+            const type = document.getElementById('camp-type').value;
+            const qty = parseInt(document.getElementById('camp-qty').value);
+            const totalCost = calculateCost();
+
+            if (currentUser.credits < totalCost) {
+                showToast(`رصيدك غير كافٍ! تحتاج إلى ${totalCost} كريدت ولديك ${currentUser.credits} فقط.`, 'error');
+                return;
+            }
+
+            currentUser.credits -= totalCost;
+            currentUser.campaigns.unshift({
+                id: 'camp_' + Date.now(),
+                title,
+                url,
+                type,
+                target: qty,
+                current: 0,
+                cost: totalCost,
+                status: 'active'
+            });
+
+            saveDB();
+            updateUI();
+            document.getElementById('campaign-form').reset();
+            calculateCost();
+            showToast('تم إطلاق الحملة بنجاح وخصم النقاط!', 'success');
+            navigate('my-campaigns');
+        }
+
+        function renderCampaignsTable() {
+            const tbody = document.getElementById('campaigns-table-body');
+            if (currentUser.campaigns.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-10 text-gray-500">لا توجد حملات مضافة بعد.</td></tr>`;
+                return;
+            }
+
+            const typeLabels = {
+                views: '<span class="bg-emerald-500/10 text-emerald-500 px-2.5 py-1 rounded-lg text-xs font-bold">مشاهدات</span>',
+                likes: '<span class="bg-blue-500/10 text-blue-500 px-2.5 py-1 rounded-lg text-xs font-bold">إعجابات</span>',
+                subs: '<span class="bg-ytRed/10 text-ytRed px-2.5 py-1 rounded-lg text-xs font-bold">مشتركين</span>'
+            };
+
+            tbody.innerHTML = currentUser.campaigns.map(c => {
+                const pct = Math.min(100, Math.round((c.current / c.target) * 100));
+                const statusBadge = c.status === 'active'
+                    ? '<span class="bg-emerald-500/15 text-emerald-500 px-2.5 py-1 rounded-full text-xs font-bold">نشطة</span>'
+                    : '<span class="bg-gray-500/20 text-gray-400 px-2.5 py-1 rounded-full text-xs font-bold">موقوفة</span>';
+
+                return `
+                    <tr class="hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition">
+                        <td class="px-5 py-4 font-bold">
+                            <div>${c.title}</div>
+                            <a href="${c.url}" target="_blank" class="text-xs text-gray-400 hover:text-ytRed truncate block max-w-[200px]">${c.url}</a>
+                        </td>
+                        <td class="px-5 py-4">${typeLabels[c.type]}</td>
+                        <td class="px-5 py-4 min-w-[140px]">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span>${c.current} / ${c.target}</span>
+                                <span class="font-bold">${pct}%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-800 h-2 rounded-full overflow-hidden">
+                                <div class="bg-ytRed h-2 rounded-full" style="width:${pct}%"></div>
+                            </div>
+                        </td>
+                        <td class="px-5 py-4">${statusBadge}</td>
+                        <td class="px-5 py-4 font-extrabold text-amber-500">${c.cost}</td>
+                        <td class="px-5 py-4 text-center">
+                            <div class="flex items-center justify-center gap-2">
+                                <button onclick="toggleCampaignStatus('${c.id}')" class="p-2 rounded-lg bg-gray-100 dark:bg-[#2a2a2a] hover:text-amber-500 transition" title="${c.status === 'active' ? 'إيقاف مؤقت' : 'تفعيل'}">
+                                    <i class="fa-solid ${c.status === 'active' ? 'fa-pause' : 'fa-play'}"></i>
+                                </button>
+                                <button onclick="deleteCampaign('${c.id}')" class="p-2 rounded-lg bg-gray-100 dark:bg-[#2a2a2a] hover:text-red-500 transition" title="حذف">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function toggleCampaignStatus(id) {
+            const camp = currentUser.campaigns.find(c => c.id === id);
+            if (!camp) return;
+            camp.status = camp.status === 'active' ? 'paused' : 'active';
+            saveDB();
+            updateUI();
+            renderCampaignsTable();
+            showToast(`تم تغيير حالة الحملة إلى ${camp.status === 'active' ? 'نشطة' : 'موقوفة'}`, 'info');
+        }
+
+        function deleteCampaign(id) {
+            currentUser.campaigns = currentUser.campaigns.filter(c => c.id !== id);
+            saveDB();
+            updateUI();
+            renderCampaignsTable();
+            showToast('تم حذف الحملة بنجاح', 'warning');
+        }
+
+        // ==========================================
+        // الإحالة والمكافأة اليومية
+        // ==========================================
+        function updateReferralSection() {
+            const refCode = btoa(currentUser.email).slice(0, 8).toUpperCase();
+            document.getElementById('referral-link-input').value = `https://youtux.app/ref/${refCode}`;
+
+            const today = new Date().toDateString();
+            const btn = document.getElementById('daily-bonus-btn');
+            const status = document.getElementById('daily-bonus-status');
+
+            if (currentUser.lastDailyBonus === today) {
+                btn.disabled = true;
+                btn.className = 'bg-gray-400 dark:bg-gray-700 text-white font-bold px-8 py-3 rounded-xl cursor-not-allowed';
+                btn.textContent = 'تم استلام مكافأة اليوم';
+                status.textContent = 'عد غداً للمطالبة بمكافأة جديدة!';
+            } else {
+                btn.disabled = false;
+                btn.className = 'bg-amber-500 hover:bg-amber-600 text-white font-bold px-8 py-3 rounded-xl shadow-lg shadow-amber-500/20 transition transform active:scale-95';
+                btn.textContent = 'المطالبة بـ 50 نقطة الآن';
+                status.textContent = 'مكافأتك جاهزة للاستلام!';
+            }
+        }
+
+        function claimDailyBonus() {
+            const today = new Date().toDateString();
+            if (currentUser.lastDailyBonus === today) {
+                showToast('لقد حصلت على مكافأة اليوم بالفعل!', 'warning');
+                return;
+            }
+            currentUser.lastDailyBonus = today;
+            currentUser.credits += 50;
+            saveDB();
+            updateUI();
+            updateReferralSection();
+            showToast('مبروك! حصلت على 50 كريدت مكافأة يومية 🎁', 'success');
+        }
+
+        function copyReferralLink() {
+            const input = document.getElementById('referral-link-input');
+            input.select();
+            document.execCommand('copy');
+            showToast('تم نسخ رابط الإحالة بنجاح!', 'success');
+        }
+    </script>
+</body>
+</html>
