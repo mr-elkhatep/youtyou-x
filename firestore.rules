@@ -680,6 +680,101 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidReferralCodeStr(code) {
+      return code is string && code.size() >= 4 && code.size() <= 24 && code.matches('^[A-Z0-9]+$');
+    }
+
+    function isValidReferralCodeEntry(data, codeId) {
+      return data.keys().hasAll(['code', 'ownerId', 'ownerName', 'createdAt'])
+        && data.keys().hasOnly(['code', 'ownerId', 'ownerName', 'createdAt'])
+        && isValidReferralCodeStr(codeId)
+        && data.code is string && data.code == codeId
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 100
+        && data.createdAt is timestamp;
+    }
+
+    function isValidReferralRecord(data, referredUserId) {
+      return data.keys().hasAll([
+          'referredUserId',
+          'referredUserName',
+          'referrerId',
+          'referralCode',
+          'referredBonus',
+          'referrerBonus',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'referredUserId',
+          'referredUserName',
+          'referrerId',
+          'referralCode',
+          'referredBonus',
+          'referrerBonus',
+          'createdAt'
+        ])
+        && data.referredUserId is string && data.referredUserId == referredUserId && isValidId(data.referredUserId)
+        && data.referredUserName is string && data.referredUserName.size() >= 1 && data.referredUserName.size() <= 100
+        && data.referrerId is string && isValidId(data.referrerId)
+        && isValidReferralCodeStr(data.referralCode)
+        && data.referredBonus is int && data.referredBonus == 100
+        && data.referrerBonus is int && data.referrerBonus == 100
+        && data.createdAt is timestamp;
+    }
+
+    // =========================================================
+    // 0b. Public Non-PII Referral Code Lookup
+    // =========================================================
+    match /referralCodes/{codeId} {
+      allow get: if isValidReferralCodeStr(codeId) && isVerifiedUser();
+      allow list: if false;
+      allow create: if isValidReferralCodeStr(codeId)
+        && isVerifiedUser()
+        && isValidReferralCodeEntry(incoming(), codeId)
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.referralCode == codeId;
+      allow update: if isValidReferralCodeStr(codeId)
+        && isVerifiedUser()
+        && isValidReferralCodeEntry(incoming(), codeId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().code == existing().code
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['ownerName']);
+      allow delete: if false;
+    }
+
+    // =========================================================
+    // 0c. Immutable One-Time Referral Receipts (+100 Each)
+    // =========================================================
+    match /referrals/{referredUserId} {
+      allow get: if isValidId(referredUserId) && isVerifiedUser() && (
+        isOwner(referredUserId)
+        || existing().referrerId == request.auth.uid
+        || hasStaffPerm('users')
+      );
+      allow list: if isVerifiedUser() && (
+        resource.data.referrerId == request.auth.uid
+        || hasStaffPerm('users')
+      );
+      allow create: if isValidId(referredUserId)
+        && isOwner(referredUserId)
+        && isNotBannedUser()
+        && isValidReferralRecord(incoming(), referredUserId)
+        && incoming().referredUserId == request.auth.uid
+        && incoming().referrerId != request.auth.uid
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/referralCodes/$(incoming().referralCode))
+        && get(/databases/$(database)/documents/referralCodes/$(incoming().referralCode)).data.ownerId == incoming().referrerId
+        && exists(/databases/$(database)/documents/users/$(incoming().referrerId))
+        && request.time <= get(/databases/$(database)/documents/users/$(referredUserId)).data.createdAt + duration.value(24, 'h')
+        && getAfter(/databases/$(database)/documents/users/$(referredUserId)).data.lastActionCampaignId == 'REF_' + incoming().referralCode
+        && getAfter(/databases/$(database)/documents/users/$(incoming().referrerId)).data.lastActionCampaignId == referredUserId;
+      allow update, delete: if false;
+    }
+
     // =========================================================
     // 0. Delegated Staff / Moderators (Super Admin Managed)
     // =========================================================
@@ -742,14 +837,14 @@ service cloud.firestore {
         && incoming().uid == existing().uid
         && incoming().email == existing().email
         && incoming().referralCode == existing().referralCode
-        && incoming().referralsCount == existing().referralsCount
-        && incoming().referralEarnings == existing().referralEarnings
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && (
           (
             isOwner(userId)
             && isDocNotBanned(existing())
+            && incoming().referralsCount == existing().referralsCount
+            && incoming().referralEarnings == existing().referralEarnings
             && (
               // Action: Update display name / avatar
               incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt'])
@@ -759,6 +854,15 @@ service cloud.firestore {
                 && incoming().lastDailyBonusDate != existing().lastDailyBonusDate
                 && incoming().lastDailyBonusDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
                 && incoming().diff(existing()).affectedKeys().hasOnly(['credits', 'lastDailyBonusDate', 'updatedAt'])
+              )
+              // Action: Claim one-time referral join bonus (+100 credits for new user within 24h)
+              || (
+                request.time <= existing().createdAt + duration.value(24, 'h')
+                && !exists(/databases/$(database)/documents/referrals/$(userId))
+                && existsAfter(/databases/$(database)/documents/referrals/$(userId))
+                && incoming().lastActionCampaignId == 'REF_' + getAfter(/databases/$(database)/documents/referrals/$(userId)).data.referralCode
+                && incoming().credits == existing().credits + 100
+                && incoming().diff(existing()).affectedKeys().hasOnly(['credits', 'lastActionCampaignId', 'updatedAt'])
               )
               // Action: Atomic spend credits to launch a new campaign
               || (
@@ -815,9 +919,25 @@ service cloud.firestore {
               )
             )
           )
+          // Atomic referrer bonus (+100 credits, +1 referral) triggered by a new invited user
+          || (
+            isVerifiedUser()
+            && isNotBannedUser()
+            && request.auth.uid != userId
+            && incoming().lastActionCampaignId == request.auth.uid
+            && !exists(/databases/$(database)/documents/referrals/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/referrals/$(request.auth.uid))
+            && getAfter(/databases/$(database)/documents/referrals/$(request.auth.uid)).data.referrerId == userId
+            && incoming().credits == existing().credits + 100
+            && incoming().referralsCount == existing().referralsCount + 1
+            && incoming().referralEarnings == existing().referralEarnings + 100
+            && incoming().diff(existing()).affectedKeys().hasOnly(['credits', 'referralsCount', 'referralEarnings', 'lastActionCampaignId', 'updatedAt'])
+          )
           // Admin & Authorized Staff Actions
           || (
-            (
+            incoming().referralsCount == existing().referralsCount
+            && incoming().referralEarnings == existing().referralEarnings
+            && (
               // Approve pending recharge request atomically
               (
                 hasStaffPerm('recharges')
@@ -1144,6 +1264,13 @@ service cloud.firestore {
         && incoming().createdAt == request.time
         && (
           incoming().ownerId == request.auth.uid
+          || (
+            incoming().kind == 'referral'
+            && incoming().amount == 100
+            && !exists(/databases/$(database)/documents/referrals/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/referrals/$(request.auth.uid))
+            && getAfter(/databases/$(database)/documents/referrals/$(request.auth.uid)).data.referrerId == incoming().ownerId
+          )
           || (hasStaffPerm('recharges') && incoming().kind == 'credit_purchase')
           || (hasStaffPerm('cancellations') && incoming().kind == 'campaign_refund')
           || (hasStaffPerm('users') && incoming().kind == 'admin_adjustment')

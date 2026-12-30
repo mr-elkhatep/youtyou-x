@@ -3,12 +3,14 @@ import {
   doc,
   getDoc,
   getDocs,
+  increment,
   limit,
   onSnapshot,
   orderBy,
   query,
   runTransaction,
   serverTimestamp,
+  setDoc,
   where,
   writeBatch,
   type Unsubscribe,
@@ -27,6 +29,8 @@ import {
   BLUEPRINT_LIMITS,
   DAILY_BONUS_AMOUNT,
   OperationType,
+  REFERRAL_JOIN_BONUS,
+  REFERRAL_OWNER_BONUS,
   SERVICE_COSTS,
   SERVICE_REWARDS,
   WELCOME_BONUS_AMOUNT,
@@ -108,12 +112,153 @@ export async function ensureUserProfile(
       createdAt: serverTimestamp(),
     });
 
+    const refCodeDocRef = doc(db, 'referralCodes', referralCode);
+    batch.set(refCodeDocRef, {
+      code: referralCode,
+      ownerId: firebaseUser.uid,
+      ownerName: displayName,
+      createdAt: serverTimestamp(),
+    });
+
     await batch.commit();
     const freshSnap = await getDoc(userRef);
     return freshSnap.data() as UserProfile;
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, userPath);
   }
+}
+
+export function normalizeReferralCode(rawCode: string): string {
+  return rawCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
+export async function ensureReferralCodePublished(
+  profile: UserProfile,
+): Promise<void> {
+  const code = normalizeReferralCode(profile.referralCode || '');
+  if (code.length < 4 || code.length > 24) return;
+  const refCodeDocRef = doc(db, 'referralCodes', code);
+  try {
+    const snap = await getDoc(refCodeDocRef);
+    if (snap.exists()) return;
+    await setDoc(refCodeDocRef, {
+      code,
+      ownerId: profile.uid,
+      ownerName: truncate(
+        profile.displayName?.trim() || 'صانع محتوى',
+        BLUEPRINT_LIMITS.displayNameMax,
+      ),
+      createdAt: serverTimestamp(),
+    });
+  } catch {
+    // Non-blocking backfill for pre-existing accounts
+  }
+}
+
+export async function claimReferralBonusAtomic(params: {
+  profile: UserProfile;
+  rawCode: string;
+}): Promise<{
+  applied: boolean;
+  bonus: number;
+  code: string;
+  referrerName: string;
+}> {
+  const { profile, rawCode } = params;
+  const code = normalizeReferralCode(rawCode);
+  if (code.length < 4 || code.length > 24) {
+    throw new Error('REF_NOT_FOUND');
+  }
+
+  const refCodeSnap = await getDoc(doc(db, 'referralCodes', code));
+  if (!refCodeSnap.exists()) {
+    throw new Error('REF_NOT_FOUND');
+  }
+
+  const refEntry = refCodeSnap.data() as {
+    code: string;
+    ownerId: string;
+    ownerName: string;
+  };
+  if (refEntry.ownerId === profile.uid) {
+    throw new Error('REF_SELF');
+  }
+
+  const receiptRef = doc(db, 'referrals', profile.uid);
+  const receiptSnap = await getDoc(receiptRef);
+  if (receiptSnap.exists()) {
+    throw new Error('REF_ALREADY_USED');
+  }
+
+  const safeNewUserName = truncate(
+    profile.displayName?.trim() || 'صانع محتوى',
+    BLUEPRINT_LIMITS.displayNameMax,
+  );
+  const safeReferrerName = truncate(
+    refEntry.ownerName?.trim() || 'عضو يوتيو-إكس',
+    BLUEPRINT_LIMITS.displayNameMax,
+  );
+
+  const newUserRef = doc(db, 'users', profile.uid);
+  const referrerRef = doc(db, 'users', refEntry.ownerId);
+  const newUserTxRef = doc(collection(db, 'creditTransactions'));
+  const referrerTxRef = doc(collection(db, 'creditTransactions'));
+
+  const batch = writeBatch(db);
+  batch.set(receiptRef, {
+    referredUserId: profile.uid,
+    referredUserName: safeNewUserName,
+    referrerId: refEntry.ownerId,
+    referralCode: code,
+    referredBonus: REFERRAL_JOIN_BONUS,
+    referrerBonus: REFERRAL_OWNER_BONUS,
+    createdAt: serverTimestamp(),
+  });
+
+  batch.update(newUserRef, {
+    credits: increment(REFERRAL_JOIN_BONUS),
+    lastActionCampaignId: `REF_${code}`,
+    updatedAt: serverTimestamp(),
+  });
+
+  batch.update(referrerRef, {
+    credits: increment(REFERRAL_OWNER_BONUS),
+    referralsCount: increment(1),
+    referralEarnings: increment(REFERRAL_OWNER_BONUS),
+    lastActionCampaignId: profile.uid,
+    updatedAt: serverTimestamp(),
+  });
+
+  batch.set(newUserTxRef, {
+    ownerId: profile.uid,
+    amount: REFERRAL_JOIN_BONUS,
+    kind: 'referral',
+    label: truncate(
+      `مكافأة الانضمام عبر رابط إحالة (${code})`,
+      BLUEPRINT_LIMITS.transactionLabelMax,
+    ),
+    createdAt: serverTimestamp(),
+  });
+
+  batch.set(referrerTxRef, {
+    ownerId: refEntry.ownerId,
+    amount: REFERRAL_OWNER_BONUS,
+    kind: 'referral',
+    label: truncate(
+      `مكافأة إحالة عضو جديد: ${safeNewUserName}`,
+      BLUEPRINT_LIMITS.transactionLabelMax,
+    ),
+    createdAt: serverTimestamp(),
+  });
+
+  await batch.commit();
+
+  return {
+    applied: true,
+    bonus: REFERRAL_JOIN_BONUS,
+    code,
+    referrerName: safeReferrerName,
+  };
 }
 
 export function subscribeUserProfile(

@@ -6,23 +6,92 @@
   --font-sans: "Tajawal", "Cairo", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --color-brand: #E50914;
-  --color-brand-hover: #C20710;
+  --color-brand-hover: #C40812;
+  --color-canvas-light: #F6F6F7;
+  --color-canvas-dark: #09090B;
+  --color-surface-light: #FFFFFF;
+  --color-surface-dark: #111114;
+  --color-inset-light: #F0F0F2;
+  --color-inset-dark: #18181D;
+}
+
+:root {
+  color-scheme: light;
+  --surface-canvas: #F6F6F7;
+  --surface-card: #FFFFFF;
+  --surface-inset: #F0F0F2;
+  --border-hairline: rgba(9, 9, 11, 0.08);
+  --border-strong: rgba(9, 9, 11, 0.14);
+}
+
+.dark {
+  color-scheme: dark;
+  --surface-canvas: #09090B;
+  --surface-card: #111114;
+  --surface-inset: #18181D;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     direction: rtl;
+    background-color: var(--surface-canvas);
+  }
+
+  body {
+    line-height: 1.6;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
     text-wrap: balance;
+    letter-spacing: -0.015em;
   }
 
   .dark body {
-    letter-spacing: 0.005em;
+    letter-spacing: 0.006em;
   }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    outline-color: #E50914;
+  }
+
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid #E50914;
+    outline-offset: 2px;
+  }
+}
+
+.studio-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(9, 9, 11, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(9, 9, 11, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.dark .studio-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.surface-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+}
+
+.surface-inset {
+  background-color: var(--surface-inset);
+  border-radius: 10px;
 }
 
 .tabular-nums {
@@ -31,8 +100,8 @@
 
 /* Scrollbar styling */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -40,8 +109,8 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(113, 113, 122, 0.45);
-  border-radius: 4px;
+  background: rgba(113, 113, 122, 0.35);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {

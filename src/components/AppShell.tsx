@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { type AppSection, type UserProfile } from '../types';
 import { formatNumber } from '../lib/validation';
+import { BrandMark } from './BrandMark';
 
 interface AppShellProps {
   profile: UserProfile;
@@ -72,7 +73,7 @@ export function AppShell({
   return (
     <div
       dir="rtl"
-      className="min-h-screen flex bg-[#F7F7F8] dark:bg-[#0D0D0D] text-zinc-900 dark:text-zinc-100"
+      className="min-h-screen flex bg-[#F6F6F7] dark:bg-[#09090B] text-zinc-950 dark:text-zinc-100"
     >
       {/* Mobile overlay */}
       {sidebarOpen && (
@@ -84,31 +85,31 @@ export function AppShell({
 
       {/* Right Sidebar (RTL) */}
       <aside
-        className={`fixed inset-y-0 right-0 z-40 w-64 bg-white dark:bg-[#141414] border-l border-zinc-200 dark:border-zinc-800/90 flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 right-0 z-40 w-64 bg-white dark:bg-[#0E0E11] border-l border-zinc-950/[0.08] dark:border-white/[0.08] flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
         {/* Brand */}
-        <div className="h-16 px-5 border-b border-zinc-200 dark:border-zinc-800/90 flex items-center justify-between">
+        <div className="h-16 px-5 border-b border-zinc-950/[0.07] dark:border-white/[0.07] flex items-center justify-between">
           <button
             type="button"
             onClick={() => handleSelect('dashboard')}
-            className="font-display text-xl font-extrabold tracking-tight whitespace-nowrap shrink-0"
+            className="text-right"
           >
-            يوتيو-<span className="text-[#E50914]">إكس</span>
+            <BrandMark size="md" />
           </button>
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
             aria-label="إغلاق القائمة"
-            className="lg:hidden p-1.5 text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
+            className="lg:hidden p-1.5 text-zinc-500 hover:text-zinc-950 dark:hover:text-white"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Navigation (member-only) */}
-        <nav className="flex-1 p-3.5 space-y-1 overflow-y-auto" aria-label="التنقل الرئيسي">
+        {/* Navigation */}
+        <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto" aria-label="التنقل الرئيسي">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeSection === item.id;
@@ -117,10 +118,10 @@ export function AppShell({
                 key={item.id}
                 type="button"
                 onClick={() => handleSelect(item.id)}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap ${
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors whitespace-nowrap ${
                   active
-                    ? 'bg-[#E50914] text-white'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 hover:text-zinc-900 dark:hover:text-zinc-100'
+                    ? 'bg-[#E50914]/10 text-[#E50914] font-bold'
+                    : 'text-zinc-600 dark:text-zinc-400 font-medium hover:bg-zinc-950/[0.04] dark:hover:bg-white/[0.04] hover:text-zinc-950 dark:hover:text-zinc-100'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -131,33 +132,33 @@ export function AppShell({
         </nav>
 
         {/* User Footer */}
-        <div className="p-4 border-t border-zinc-200 dark:border-zinc-800/90 space-y-3">
+        <div className="p-4 border-t border-zinc-950/[0.07] dark:border-white/[0.07] space-y-3">
           {onOpenAdminPortal && (
             <button
               type="button"
               onClick={onOpenAdminPortal}
-              className="w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-bold transition-colors whitespace-nowrap"
+              className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-zinc-950 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white text-white text-xs font-bold transition-colors whitespace-nowrap"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-[#E50914]" />
-              <span>فتح بوابة الإدارة المستقلة</span>
+              <span>بوابة الإدارة</span>
             </button>
           )}
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             {profile.photoURL ? (
               <img
                 src={profile.photoURL}
                 alt={profile.displayName}
                 referrerPolicy="no-referrer"
-                className="w-9 h-9 rounded-full object-cover shrink-0 border border-zinc-200 dark:border-zinc-700"
+                className="w-8 h-8 rounded-full object-cover shrink-0 border border-zinc-950/[0.1] dark:border-white/[0.1]"
               />
             ) : (
-              <div className="w-9 h-9 rounded-full bg-zinc-900 dark:bg-zinc-200 text-white dark:text-zinc-900 font-bold flex items-center justify-center text-sm shrink-0">
+              <div className="w-8 h-8 rounded-full bg-zinc-950 dark:bg-zinc-200 text-white dark:text-zinc-950 font-bold flex items-center justify-center text-xs shrink-0">
                 {initial}
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <div className="text-sm font-bold truncate">{profile.displayName}</div>
-              <div className="text-xs text-zinc-500 dark:text-zinc-400 truncate font-mono">
+              <div className="text-xs font-bold truncate">{profile.displayName}</div>
+              <div className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate font-mono">
                 {profile.email}
               </div>
             </div>
@@ -166,7 +167,7 @@ export function AppShell({
           <button
             type="button"
             onClick={onLogout}
-            className="w-full flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors whitespace-nowrap"
+            className="w-full flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/[0.08] transition-colors whitespace-nowrap"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>تسجيل الخروج</span>
@@ -176,15 +177,14 @@ export function AppShell({
 
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Bar (3 concise zones) */}
-        <header className="h-16 sticky top-0 z-20 px-4 lg:px-8 bg-[#F7F7F8]/90 dark:bg-[#0D0D0D]/90 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800/90 flex items-center justify-between gap-4">
-          {/* Zone 1: Menu + Breadcrumb title */}
+        {/* Clean single-row top bar */}
+        <header className="h-16 sticky top-0 z-20 px-4 lg:px-8 bg-[#F6F6F7]/90 dark:bg-[#09090B]/90 backdrop-blur-md border-b border-zinc-950/[0.07] dark:border-white/[0.07] flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="فتح القائمة"
-              className="lg:hidden p-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#171717] text-zinc-700 dark:text-zinc-200 shrink-0"
+              className="lg:hidden p-2 rounded-lg border border-zinc-950/[0.1] dark:border-white/[0.1] bg-white dark:bg-[#111114] text-zinc-700 dark:text-zinc-200 shrink-0"
             >
               <Menu className="w-4 h-4" />
             </button>
@@ -193,22 +193,21 @@ export function AppShell({
                 يوتيو-إكس
               </span>
               <span className="hidden sm:inline text-zinc-300 dark:text-zinc-700">/</span>
-              <h1 className="font-display font-bold text-base text-zinc-900 dark:text-zinc-100 truncate">
+              <h1 className="font-display font-bold text-base text-zinc-950 dark:text-white truncate">
                 {SECTION_TITLES[activeSection]}
               </h1>
             </div>
           </div>
 
-          {/* Zone 2: Clean credit readout + theme toggle + primary CTA */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => onNavigate('buy-credits')}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 text-sm font-bold tabular-nums hover:border-[#E50914] transition-colors whitespace-nowrap shrink-0"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-[#111114] border border-zinc-950/[0.1] dark:border-white/[0.1] text-sm font-bold tabular-nums hover:border-[#E50914] transition-colors whitespace-nowrap shrink-0"
               title="انقر لشحن النقاط"
             >
-              <Coins className="w-4 h-4 text-amber-500 shrink-0" />
-              <span>{formatNumber(profile.credits)}</span>
+              <Coins className="w-3.5 h-3.5 text-[#E50914] shrink-0" />
+              <span className="font-mono">{formatNumber(profile.credits)}</span>
               <span className="hidden sm:inline text-xs font-medium text-zinc-500 dark:text-zinc-400">
                 نقطة
               </span>
@@ -218,10 +217,10 @@ export function AppShell({
               type="button"
               onClick={onToggleTheme}
               aria-label="تبديل المظهر"
-              className="w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#171717] hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors shrink-0"
+              className="w-9 h-9 rounded-lg border border-zinc-950/[0.1] dark:border-white/[0.1] bg-white dark:bg-[#111114] hover:bg-zinc-100 dark:hover:bg-[#18181D] flex items-center justify-center transition-colors shrink-0"
             >
               {isDark ? (
-                <Sun className="w-4 h-4 text-amber-400" />
+                <Sun className="w-4 h-4 text-zinc-300" />
               ) : (
                 <Moon className="w-4 h-4 text-zinc-700" />
               )}

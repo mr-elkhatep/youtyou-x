@@ -146,6 +146,8 @@ export const SERVICE_REWARDS: Record<CampaignType, number> = {
 
 export const DAILY_BONUS_AMOUNT = 50;
 export const WELCOME_BONUS_AMOUNT = 100;
+export const REFERRAL_JOIN_BONUS = 100;
+export const REFERRAL_OWNER_BONUS = 100;
 
 // Watch duration multiplier rules for views & watch+like tasks
 export const WATCH_BASE_SECONDS = 20;

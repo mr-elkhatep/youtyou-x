@@ -139,7 +139,7 @@ export function AddCampaignView({
       {/* Form */}
       <form
         onSubmit={(e) => void handleSubmit(e)}
-        className="lg:col-span-7 bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 lg:p-8 space-y-5"
+        className="lg:col-span-7 bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl p-6 lg:p-8 space-y-5"
       >
         <div className="space-y-1">
           <h2 className="font-display text-xl font-bold">إنشاء حملة جديدة</h2>
@@ -170,7 +170,7 @@ export function AddCampaignView({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="مثال: شرح مونتاج الفيديو للمبتدئين"
-            className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm focus:outline-none focus:ring-2 focus:ring-[#E50914]/40 focus:border-[#E50914]"
+            className="w-full px-4 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm focus:outline-none focus:ring-2 focus:ring-[#E50914]/40 focus:border-[#E50914]"
           />
         </div>
 
@@ -189,7 +189,7 @@ export function AddCampaignView({
               onChange={(e) => setUrl(e.target.value)}
               placeholder="https://www.youtube.com/watch?v=..."
               dir="ltr"
-              className="w-full pr-10 pl-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm font-mono text-left focus:outline-none focus:ring-2 focus:ring-[#E50914]/40 focus:border-[#E50914]"
+              className="w-full pr-10 pl-4 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm font-mono text-left focus:outline-none focus:ring-2 focus:ring-[#E50914]/40 focus:border-[#E50914]"
             />
           </div>
         </div>
@@ -203,7 +203,7 @@ export function AddCampaignView({
               id="camp-type"
               value={type}
               onChange={(e) => setType(e.target.value as CampaignType)}
-              className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#E50914]/40 focus:border-[#E50914]"
+              className="w-full px-4 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#E50914]/40 focus:border-[#E50914]"
             >
               <option value="views">
                 مشاهدات (تبدأ من {serviceCosts.views} نقطة / {WATCH_BASE_SECONDS} ث)
@@ -229,17 +229,17 @@ export function AddCampaignView({
               max={BLUEPRINT_LIMITS.campaignTargetMax}
               value={target}
               onChange={(e) => setTarget(parseInt(e.target.value || '1', 10))}
-              className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#E50914]/40 focus:border-[#E50914]"
+              className="w-full px-4 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#E50914]/40 focus:border-[#E50914]"
             />
           </div>
         </div>
 
         {/* Watch Time & Price Multiplier Controls */}
         {hasWatchOption && (
-          <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-[#111111] p-4 space-y-4">
+          <div className="rounded-xl bg-[#F0F0F2] dark:bg-[#18181D] p-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="w-8 h-8 rounded-lg bg-[#E50914]/10 text-[#E50914] flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-2.5">
+                <span className="w-8 h-8 rounded-lg bg-[#E50914]/12 text-[#E50914] flex items-center justify-center shrink-0">
                   <Clock className="w-4 h-4" />
                 </span>
                 <div>
@@ -252,7 +252,7 @@ export function AddCampaignView({
                 </div>
               </div>
 
-              <div className="inline-flex items-center gap-1.5 bg-white dark:bg-[#1B1B1B] border border-zinc-200 dark:border-zinc-700 rounded-xl p-1">
+              <div className="inline-flex items-center gap-1.5 bg-white dark:bg-[#1E1E24] border border-zinc-200 dark:border-zinc-700 rounded-xl p-1">
                 <button
                   type="button"
                   onClick={() => stepMultiplier(-1)}
@@ -294,7 +294,7 @@ export function AddCampaignView({
                     className={`py-1.5 px-1 rounded-lg border text-center transition-colors ${
                       active
                         ? 'bg-[#E50914] border-[#E50914] text-white'
-                        : 'bg-white dark:bg-[#1A1A1A] border-zinc-200 dark:border-zinc-800 hover:border-[#E50914]/50 text-zinc-700 dark:text-zinc-300'
+                        : 'bg-white dark:bg-[#18181D] border-zinc-950/[0.08] dark:border-white/[0.08] hover:border-[#E50914]/50 text-zinc-700 dark:text-zinc-300'
                     }`}
                   >
                     <div className="font-mono text-xs font-extrabold tabular-nums leading-none">
@@ -312,7 +312,7 @@ export function AddCampaignView({
               })}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-zinc-950/[0.08] dark:border-white/[0.08] text-zinc-600 dark:text-zinc-400">
               <span>
                 المدة المختارة:{' '}
                 <strong className="text-zinc-900 dark:text-zinc-100">
@@ -331,7 +331,7 @@ export function AddCampaignView({
         <button
           type="submit"
           disabled={submitting || insufficient}
-          className="w-full py-3 rounded-xl bg-[#E50914] hover:bg-[#C20710] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+          className="w-full py-3 rounded-xl bg-[#E50914] hover:bg-[#C40812] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
         >
           <Send className="w-4 h-4" />
           <span>{submitting ? 'جارٍ إطلاق الحملة...' : 'إطلاق الحملة وخصم النقاط'}</span>
@@ -339,7 +339,7 @@ export function AddCampaignView({
       </form>
 
       {/* Live Preview & Cost Summary */}
-      <aside className="lg:col-span-5 bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
+      <aside className="lg:col-span-5 bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl overflow-hidden">
         <MediaThumbnail
           youtubeId={previewVideoId}
           title={title.trim() || 'معاينة الحملة'}
@@ -357,7 +357,7 @@ export function AddCampaignView({
             </h3>
           </div>
 
-          <div className="border-t border-zinc-200 dark:border-zinc-800 pt-4 space-y-2.5 text-sm">
+          <div className="border-t border-zinc-950/[0.08] dark:border-white/[0.08] pt-4 space-y-2.5 text-sm">
             {hasWatchOption && (
               <>
                 <div className="flex items-center justify-between">
@@ -402,7 +402,7 @@ export function AddCampaignView({
                 {formatNumber(profile.credits)} نقطة
               </span>
             </div>
-            <div className="pt-2.5 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+            <div className="pt-2.5 border-t border-zinc-950/[0.08] dark:border-white/[0.08] flex items-center justify-between">
               <span className="font-bold">التكلفة الإجمالية</span>
               <span
                 className={`font-mono text-xl font-extrabold tabular-nums inline-flex items-center gap-1.5 ${

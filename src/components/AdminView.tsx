@@ -899,7 +899,7 @@ export function AdminView({
           type="button"
           disabled={loading}
           onClick={() => void loadAllAdminData()}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#171717] hover:border-zinc-400 text-xs font-bold transition-colors disabled:opacity-50 whitespace-nowrap"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-zinc-950/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#111114] hover:border-zinc-400 text-xs font-bold transition-colors disabled:opacity-50 whitespace-nowrap"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>تحديث القوائم</span>
@@ -972,7 +972,7 @@ export function AdminView({
                   type="button"
                   onClick={card.onClick}
                   disabled={!card.onClick}
-                  className={`text-right bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 space-y-2 transition-colors ${
+                  className={`text-right bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl p-4 space-y-2 transition-colors ${
                     card.onClick
                       ? 'hover:border-[#E50914]/60 cursor-pointer'
                       : 'cursor-default'
@@ -992,8 +992,8 @@ export function AdminView({
 
           {/* Live Pending Recharge Requests Queue (directly actionable on Admin Overview) */}
           {canRecharges && (
-          <section className="bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
-            <div className="p-5 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+          <section className="bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl overflow-hidden">
+            <div className="p-5 border-b border-zinc-950/[0.08] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="font-display font-bold text-base">
                   طلبات الشحن المعلقة ({formatNumber(pendingRechargeItems.length)})
@@ -1008,7 +1008,7 @@ export function AdminView({
                   setRechargeFilter('all');
                   setActiveTab('recharges');
                 }}
-                className="px-3.5 py-1.5 rounded-xl border border-zinc-300 dark:border-zinc-700 hover:border-[#E50914] text-xs font-bold whitespace-nowrap transition-colors"
+                className="px-3.5 py-1.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] hover:border-[#E50914] text-xs font-bold whitespace-nowrap transition-colors"
               >
                 عرض كل طلبات الشحن ({formatNumber(recharges.length)})
               </button>
@@ -1022,7 +1022,7 @@ export function AdminView({
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-[#121212]">
+                    <tr className="border-b border-zinc-950/[0.08] dark:border-white/[0.08] text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-[#141418]">
                       <th className="py-3 px-4 text-right font-semibold">العضو والوسيلة</th>
                       <th className="py-3 px-4 text-right font-semibold">النقاط والقيمة</th>
                       <th className="py-3 px-4 text-right font-semibold">المرسل / المرجع</th>
@@ -1030,7 +1030,7 @@ export function AdminView({
                       <th className="py-3 px-4 text-center font-semibold">الإجراء</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                  <tbody className="divide-y divide-zinc-950/[0.07] dark:divide-white/[0.07]">
                     {pendingRechargeItems.slice(0, 10).map((req) => {
                       const busy = busyKey === `rech_${req.id}`;
                       return (
@@ -1074,7 +1074,7 @@ export function AdminView({
                                 }))
                               }
                               placeholder="ملاحظة اختيارية..."
-                              className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-xs"
+                              className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#18181D] text-xs"
                             />
                           </td>
                           <td className="py-3.5 px-4 text-center whitespace-nowrap">
@@ -1083,7 +1083,7 @@ export function AdminView({
                                 <button
                                   type="button"
                                   onClick={() => void handleOpenProof(req)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-bold"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-zinc-950/[0.12] dark:border-white/[0.12] hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-bold"
                                 >
                                   <ImageIcon className="w-3.5 h-3.5" />
                                   <span>الإيصال</span>
@@ -1121,7 +1121,7 @@ export function AdminView({
 
           {/* Pending cancellation shortcut alert */}
           {canCancellations && kpis.pendingCancels > 0 && (
-            <div className="bg-red-500/[0.07] border border-red-500/30 rounded-2xl p-4 flex items-center justify-between gap-4">
+            <div className="bg-red-500/[0.07] border border-red-500/30 rounded-xl p-4 flex items-center justify-between gap-4">
               <div className="space-y-0.5">
                 <p className="text-sm font-bold text-red-700 dark:text-red-300">
                   يوجد {formatNumber(kpis.pendingCancels)} طلب إلغاء حملة ورد نقاط بانتظار المراجعة
@@ -1136,7 +1136,7 @@ export function AdminView({
                   setCancelFilter('pending');
                   setActiveTab('cancellations');
                 }}
-                className="px-3.5 py-2 rounded-xl bg-[#E50914] hover:bg-[#C20710] text-white text-xs font-bold whitespace-nowrap shrink-0"
+                className="px-3.5 py-2 rounded-xl bg-[#E50914] hover:bg-[#C40812] text-white text-xs font-bold whitespace-nowrap shrink-0"
               >
                 مراجعة الإلغاء
               </button>
@@ -1145,8 +1145,8 @@ export function AdminView({
 
           {/* All Campaigns Moderation Table */}
           {canCampaigns && (
-          <section className="bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
-            <div className="p-5 border-b border-zinc-200 dark:border-zinc-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <section className="bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl overflow-hidden">
+            <div className="p-5 border-b border-zinc-950/[0.08] dark:border-white/[0.08] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div>
                 <h3 className="font-display font-bold text-base">
                   مراقبة جميع الحملات ({formatNumber(filteredCampaigns.length)})
@@ -1164,10 +1164,10 @@ export function AdminView({
                     value={campaignQuery}
                     onChange={(e) => setCampaignQuery(e.target.value)}
                     placeholder="ابحث بالعنوان أو المالك..."
-                    className="w-56 pr-9 pl-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#0D0D0D] text-xs focus:outline-none focus:ring-2 focus:ring-[#E50914]/30"
+                    className="w-56 pr-9 pl-3 py-2 rounded-xl border border-zinc-950/[0.08] dark:border-white/[0.08] bg-zinc-50 dark:bg-[#18181D] text-xs focus:outline-none focus:ring-2 focus:ring-[#E50914]/30"
                   />
                 </div>
-                <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-[#0D0D0D] border border-zinc-200 dark:border-zinc-800">
+                <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-[#18181D] border border-zinc-950/[0.08] dark:border-white/[0.08]">
                   {(
                     [
                       { id: 'all', label: 'الكل' },
@@ -1182,7 +1182,7 @@ export function AdminView({
                       onClick={() => setCampaignStatusFilter(opt.id)}
                       className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
                         campaignStatusFilter === opt.id
-                          ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
+                          ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950'
                           : 'text-zinc-600 dark:text-zinc-400'
                       }`}
                     >
@@ -1201,7 +1201,7 @@ export function AdminView({
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-[#121212]">
+                    <tr className="border-b border-zinc-950/[0.08] dark:border-white/[0.08] text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-[#141418]">
                       <th className="py-3 px-4 text-right font-semibold">الحملة</th>
                       <th className="py-3 px-4 text-right font-semibold">المالك</th>
                       <th className="py-3 px-4 text-right font-semibold">النوع</th>
@@ -1210,7 +1210,7 @@ export function AdminView({
                       <th className="py-3 px-4 text-center font-semibold">إجراء</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                  <tbody className="divide-y divide-zinc-950/[0.07] dark:divide-white/[0.07]">
                     {filteredCampaigns.slice(0, 40).map((camp) => {
                       const busy = busyKey === `camp_${camp.id}`;
                       const pct = Math.min(
@@ -1267,7 +1267,7 @@ export function AdminView({
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteCampId(null)}
-                                  className="px-2 py-1 rounded-lg border border-zinc-300 dark:border-zinc-700 text-xs font-semibold"
+                                  className="px-2 py-1 rounded-lg border border-zinc-950/[0.12] dark:border-white/[0.12] text-xs font-semibold"
                                 >
                                   إلغاء
                                 </button>
@@ -1315,8 +1315,8 @@ export function AdminView({
 
           {/* Recent Transactions Log */}
           {canReadUsers && (
-          <section className="bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
-            <div className="p-5 border-b border-zinc-200 dark:border-zinc-800">
+          <section className="bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl overflow-hidden">
+            <div className="p-5 border-b border-zinc-950/[0.08] dark:border-white/[0.08]">
               <h3 className="font-display font-bold text-base">
                 أحدث حركات النقاط على المنصة
               </h3>
@@ -1329,7 +1329,7 @@ export function AdminView({
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-[#121212]">
+                    <tr className="border-b border-zinc-950/[0.08] dark:border-white/[0.08] text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-[#141418]">
                       <th className="py-2.5 px-4 text-right font-semibold">الوصف</th>
                       <th className="py-2.5 px-4 text-right font-semibold">النوع</th>
                       <th className="py-2.5 px-4 text-right font-semibold">المستخدم (UID)</th>
@@ -1337,7 +1337,7 @@ export function AdminView({
                       <th className="py-2.5 px-4 text-left font-semibold">القيمة</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                  <tbody className="divide-y divide-zinc-950/[0.07] dark:divide-white/[0.07]">
                     {transactions.slice(0, 25).map((tx) => (
                       <tr key={tx.id}>
                         <td className="py-3 px-4 font-medium max-w-xs truncate">
@@ -1377,7 +1377,7 @@ export function AdminView({
       {activeTab === 'recharges' && (
         <div className="space-y-6">
           {/* Direct manual charge / deduction */}
-          <section className="bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-4">
+          <section className="bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl p-6 space-y-4">
             <div>
               <h3 className="font-display font-bold text-base">
                 شحن أو خصم نقاط مباشر لعضو
@@ -1399,7 +1399,7 @@ export function AdminView({
                   id="manual-user"
                   value={manualUid}
                   onChange={(e) => setManualUid(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm"
+                  className="w-full px-3 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm"
                 >
                   <option value="">-- اختر عضواً من القائمة --</option>
                   {users.map((u) => (
@@ -1424,7 +1424,7 @@ export function AdminView({
                     setManualDelta(parseInt(e.target.value || '0', 10))
                   }
                   dir="ltr"
-                  className="w-full px-3 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm font-mono font-bold tabular-nums text-left"
+                  className="w-full px-3 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm font-mono font-bold tabular-nums text-left"
                 />
               </div>
 
@@ -1439,7 +1439,7 @@ export function AdminView({
                   value={manualReason}
                   onChange={(e) => setManualReason(e.target.value)}
                   placeholder="مثال: تحويل فودافون كاش مباشر أو تعويض"
-                  className="w-full px-3 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm"
+                  className="w-full px-3 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm"
                 />
               </div>
 
@@ -1447,7 +1447,7 @@ export function AdminView({
                 <button
                   type="submit"
                   disabled={manualBusy || !manualUid}
-                  className="w-full py-2.5 px-4 rounded-xl bg-[#E50914] hover:bg-[#C20710] text-white text-sm font-bold disabled:opacity-50 whitespace-nowrap"
+                  className="w-full py-2.5 px-4 rounded-xl bg-[#E50914] hover:bg-[#C40812] text-white text-sm font-bold disabled:opacity-50 whitespace-nowrap"
                 >
                   {manualBusy ? 'جارٍ التنفيذ...' : 'تنفيذ العملية'}
                 </button>
@@ -1456,12 +1456,12 @@ export function AdminView({
           </section>
 
           {/* Recharge requests queue */}
-          <section className="bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
-            <div className="p-5 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+          <section className="bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl overflow-hidden">
+            <div className="p-5 border-b border-zinc-950/[0.08] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
               <h3 className="font-display font-bold text-base">
                 طلبات شحن النقاط ({formatNumber(filteredRecharges.length)})
               </h3>
-              <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-[#0D0D0D] border border-zinc-200 dark:border-zinc-800">
+              <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-[#18181D] border border-zinc-950/[0.08] dark:border-white/[0.08]">
                 {(
                   [
                     { id: 'pending', label: 'معلقة' },
@@ -1476,7 +1476,7 @@ export function AdminView({
                     onClick={() => setRechargeFilter(opt.id)}
                     className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
                       rechargeFilter === opt.id
-                        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
+                        ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950'
                         : 'text-zinc-600 dark:text-zinc-400'
                     }`}
                   >
@@ -1494,7 +1494,7 @@ export function AdminView({
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-[#121212]">
+                    <tr className="border-b border-zinc-950/[0.08] dark:border-white/[0.08] text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-[#141418]">
                       <th className="py-3 px-4 text-right font-semibold">العضو والوسيلة</th>
                       <th className="py-3 px-4 text-right font-semibold">النقاط والقيمة</th>
                       <th className="py-3 px-4 text-right font-semibold">المرسل / المرجع</th>
@@ -1502,7 +1502,7 @@ export function AdminView({
                       <th className="py-3 px-4 text-center font-semibold">الإجراء</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                  <tbody className="divide-y divide-zinc-950/[0.07] dark:divide-white/[0.07]">
                     {filteredRecharges.map((req) => {
                       const busy = busyKey === `rech_${req.id}`;
                       return (
@@ -1557,7 +1557,7 @@ export function AdminView({
                                   }))
                                 }
                                 placeholder="ملاحظة اختيارية للعضو..."
-                                className="mt-1.5 w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-xs"
+                                className="mt-1.5 w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#18181D] text-xs"
                               />
                             ) : (
                               req.adminNote && (
@@ -1573,7 +1573,7 @@ export function AdminView({
                                 <button
                                   type="button"
                                   onClick={() => void handleOpenProof(req)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-bold"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-zinc-950/[0.12] dark:border-white/[0.12] hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-bold"
                                 >
                                   <ImageIcon className="w-3.5 h-3.5" />
                                   <span>الإيصال</span>
@@ -1631,7 +1631,7 @@ export function AdminView({
               <button
                 type="button"
                 onClick={handleResetPricingDefaults}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-bold hover:bg-zinc-100 dark:hover:bg-zinc-800 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] text-xs font-bold hover:bg-zinc-100 dark:hover:bg-zinc-800 whitespace-nowrap"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>الافتراضي</span>
@@ -1639,7 +1639,7 @@ export function AdminView({
               <button
                 type="submit"
                 disabled={savingPricing}
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#E50914] hover:bg-[#C20710] text-white text-xs font-bold disabled:opacity-50 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#E50914] hover:bg-[#C40812] text-white text-xs font-bold disabled:opacity-50 whitespace-nowrap"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>{savingPricing ? 'جارٍ الحفظ...' : 'حفظ التسعير الجديد'}</span>
@@ -1648,7 +1648,7 @@ export function AdminView({
           </div>
 
           {/* 1. Credit Packages Pricing */}
-          <section className="bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-4">
+          <section className="bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl p-6 space-y-4">
             <div>
               <h4 className="font-display font-bold text-sm">
                 أسعار باقات شحن النقاط (بالدولار USD مع المعاينة المحلية)
@@ -1693,7 +1693,7 @@ export function AdminView({
                 return (
                   <div
                     key={pkg.id}
-                    className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#0D0D0D] p-4 space-y-3"
+                    className="rounded-xl border border-zinc-950/[0.08] dark:border-white/[0.08] bg-zinc-50 dark:bg-[#18181D] p-4 space-y-3"
                   >
                     <p className="text-sm font-bold">{pkg.label}</p>
                     <div className="space-y-1">
@@ -1715,7 +1715,7 @@ export function AdminView({
                             [pkg.creditsKey]: parseInt(e.target.value || '50', 10),
                           }))
                         }
-                        className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#171717] text-sm font-mono font-bold tabular-nums"
+                        className="w-full px-3 py-2 rounded-lg border border-zinc-950/[0.12] dark:border-white/[0.12] bg-white dark:bg-[#111114] text-sm font-mono font-bold tabular-nums"
                       />
                     </div>
                     <div className="space-y-1">
@@ -1740,10 +1740,10 @@ export function AdminView({
                           }));
                         }}
                         dir="ltr"
-                        className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#171717] text-sm font-mono font-bold tabular-nums text-left"
+                        className="w-full px-3 py-2 rounded-lg border border-zinc-950/[0.12] dark:border-white/[0.12] bg-white dark:bg-[#111114] text-sm font-mono font-bold tabular-nums text-left"
                       />
                     </div>
-                    <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-0.5 text-[11px] font-mono tabular-nums text-zinc-500">
+                    <div className="pt-2 border-t border-zinc-950/[0.08] dark:border-white/[0.08] space-y-0.5 text-[11px] font-mono tabular-nums text-zinc-500">
                       <p dir="ltr" className="text-right">
                         {formatCurrencyFromCents(cents, 'EGP', { rates: draftRates })} ·{' '}
                         {formatCurrencyFromCents(cents, 'SAR', { rates: draftRates })} ·{' '}
@@ -1761,7 +1761,7 @@ export function AdminView({
 
           {/* 2. Campaign Unit Costs & Task Reward Ratio */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <section className="lg:col-span-7 bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-5">
+            <section className="lg:col-span-7 bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl p-6 space-y-5">
               <div>
                 <h4 className="font-display font-bold text-sm">
                   تسعير خدمات الحملات ومكافآت تنفيذ المهام
@@ -1803,7 +1803,7 @@ export function AdminView({
                   return (
                     <div
                       key={item.id}
-                      className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#0D0D0D] p-3.5 space-y-3"
+                      className="rounded-xl border border-zinc-950/[0.08] dark:border-white/[0.08] bg-zinc-50 dark:bg-[#18181D] p-3.5 space-y-3"
                     >
                       <div className="space-y-1">
                         <label
@@ -1826,7 +1826,7 @@ export function AdminView({
                               [item.rewardKey]: Math.min(prev[item.rewardKey], nextCost),
                             }));
                           }}
-                          className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#171717] text-sm font-mono font-bold tabular-nums"
+                          className="w-full px-3 py-2 rounded-lg border border-zinc-950/[0.12] dark:border-white/[0.12] bg-white dark:bg-[#111114] text-sm font-mono font-bold tabular-nums"
                         />
                       </div>
 
@@ -1853,7 +1853,7 @@ export function AdminView({
                               [item.rewardKey]: nextReward,
                             }));
                           }}
-                          className="w-full px-3 py-2 rounded-lg border border-emerald-500/40 bg-white dark:bg-[#171717] text-sm font-mono font-bold tabular-nums text-emerald-600 dark:text-emerald-400"
+                          className="w-full px-3 py-2 rounded-lg border border-emerald-500/40 bg-white dark:bg-[#111114] text-sm font-mono font-bold tabular-nums text-emerald-600 dark:text-emerald-400"
                         />
                       </div>
 
@@ -1865,7 +1865,7 @@ export function AdminView({
                 })}
               </div>
 
-              <div className="space-y-2.5 pt-3 border-t border-zinc-200 dark:border-zinc-800">
+              <div className="space-y-2.5 pt-3 border-t border-zinc-950/[0.08] dark:border-white/[0.08]">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
                   <label htmlFor="reward-ratio">
                     تعبئة سريعة لنسبة ربح المنفّذ ({pricingDraft.rewardRatioPercent}%)
@@ -1898,7 +1898,7 @@ export function AdminView({
                         ),
                       }))
                     }
-                    className="px-3 py-1 rounded-lg bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 text-[11px] font-bold hover:opacity-90 whitespace-nowrap"
+                    className="px-3 py-1 rounded-lg bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-[11px] font-bold hover:opacity-90 whitespace-nowrap"
                   >
                     تطبيق {pricingDraft.rewardRatioPercent}% على المهام الثلاث
                   </button>
@@ -1921,7 +1921,7 @@ export function AdminView({
               </div>
 
               {/* Live watch duration multiplier preview (+60% step per extra 20s) */}
-              <div className="space-y-2 pt-3 border-t border-zinc-200 dark:border-zinc-800">
+              <div className="space-y-2 pt-3 border-t border-zinc-950/[0.08] dark:border-white/[0.08]">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="font-bold">
                     تسعير أضعاف وقت المشاهدة (+{WATCH_PRICE_STEP_PERCENT}% لكل ضعف)
@@ -1930,16 +1930,16 @@ export function AdminView({
                     الحد الأدنى {WATCH_BASE_SECONDS} ثانية
                   </span>
                 </div>
-                <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+                <div className="overflow-x-auto rounded-xl border border-zinc-950/[0.08] dark:border-white/[0.08]">
                   <table className="w-full text-[11px] font-mono tabular-nums">
-                    <thead className="bg-zinc-50 dark:bg-[#111111] text-zinc-500">
+                    <thead className="bg-zinc-50 dark:bg-[#18181D] text-zinc-500">
                       <tr>
                         <th className="py-1.5 px-2.5 text-right font-sans font-bold">المضاعف</th>
                         <th className="py-1.5 px-2.5 text-center font-sans font-bold">مشاهدة (تكلفة / مكافأة)</th>
                         <th className="py-1.5 px-2.5 text-center font-sans font-bold">إعجاب ومشاهدة</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                    <tbody className="divide-y divide-zinc-950/[0.07] dark:divide-white/[0.07]">
                       {[1, 2, 3, 4].map((m) => {
                         const secs = m * WATCH_BASE_SECONDS;
                         const vCost = calcScaledAmount(pricingDraft.viewsCost, 'views', secs);
@@ -1967,7 +1967,7 @@ export function AdminView({
             </section>
 
             {/* 3. Currency Exchange Rates */}
-            <section className="lg:col-span-5 bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-4">
+            <section className="lg:col-span-5 bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl p-6 space-y-4">
               <div>
                 <h4 className="font-display font-bold text-sm">
                   أسعار الصرف مقابل 1 دولار (USD)
@@ -2006,7 +2006,7 @@ export function AdminView({
                         }))
                       }
                       dir="ltr"
-                      className="w-full px-3.5 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm font-mono font-bold tabular-nums text-left"
+                      className="w-full px-3.5 py-2 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm font-mono font-bold tabular-nums text-left"
                     />
                   </div>
                 ))}
@@ -2018,8 +2018,8 @@ export function AdminView({
 
       {/* TAB 3: Registered Members Directory & Ban Control */}
       {activeTab === 'users' && (
-        <section className="bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
-          <div className="p-5 border-b border-zinc-200 dark:border-zinc-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <section className="bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl overflow-hidden">
+          <div className="p-5 border-b border-zinc-950/[0.08] dark:border-white/[0.08] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div>
               <h3 className="font-display font-bold text-base">
                 إدارة الأعضاء المسجلين ({formatNumber(totalUsersCount)} عضو)
@@ -2037,11 +2037,11 @@ export function AdminView({
                   value={userQuery}
                   onChange={(e) => setUserQuery(e.target.value)}
                   placeholder="ابحث بالاسم أو البريد أو UID..."
-                  className="w-60 pr-9 pl-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#0D0D0D] text-xs"
+                  className="w-60 pr-9 pl-3 py-2 rounded-xl border border-zinc-950/[0.08] dark:border-white/[0.08] bg-zinc-50 dark:bg-[#18181D] text-xs"
                 />
               </div>
 
-              <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-[#0D0D0D] border border-zinc-200 dark:border-zinc-800">
+              <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-[#18181D] border border-zinc-950/[0.08] dark:border-white/[0.08]">
                 {(
                   [
                     { id: 'all', label: 'الكل' },
@@ -2055,7 +2055,7 @@ export function AdminView({
                     onClick={() => setUserStatusFilter(opt.id)}
                     className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
                       userStatusFilter === opt.id
-                        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
+                        ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950'
                         : 'text-zinc-600 dark:text-zinc-400'
                     }`}
                   >
@@ -2074,7 +2074,7 @@ export function AdminView({
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-[#121212]">
+                  <tr className="border-b border-zinc-950/[0.08] dark:border-white/[0.08] text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-[#141418]">
                     <th className="py-3 px-4 text-right font-semibold">العضو</th>
                     <th className="py-3 px-4 text-right font-semibold">الرصيد</th>
                     <th className="py-3 px-4 text-right font-semibold">المهام المنجزة</th>
@@ -2082,7 +2082,7 @@ export function AdminView({
                     <th className="py-3 px-4 text-center font-semibold">إجراءات</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                <tbody className="divide-y divide-zinc-950/[0.07] dark:divide-white/[0.07]">
                   {filteredUsers.map((u) => {
                     const isSelf = u.uid === profile.uid;
                     const isBanned = u.banned === true;
@@ -2098,7 +2098,7 @@ export function AdminView({
                                 className="w-8 h-8 rounded-full object-cover border border-zinc-200 dark:border-zinc-700 shrink-0"
                               />
                             ) : (
-                              <div className="w-8 h-8 rounded-full bg-zinc-900 dark:bg-zinc-200 text-white dark:text-zinc-900 text-xs font-bold flex items-center justify-center shrink-0">
+                              <div className="w-8 h-8 rounded-full bg-zinc-900 dark:bg-zinc-200 text-white dark:text-zinc-950 text-xs font-bold flex items-center justify-center shrink-0">
                                 {(u.displayName?.charAt(0) || 'ع').toUpperCase()}
                               </div>
                             )}
@@ -2150,7 +2150,7 @@ export function AdminView({
                                 setCreditDeltaInput(250);
                                 setCreditReasonInput('');
                               }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 text-xs font-bold"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-zinc-950/[0.12] dark:border-white/[0.12] hover:border-amber-500 text-xs font-bold"
                             >
                               <Coins className="w-3.5 h-3.5 text-amber-500" />
                               <span>شحن/خصم</span>
@@ -2196,8 +2196,8 @@ export function AdminView({
 
       {/* TAB 4: Campaign Cancellation & Credit Refund Requests */}
       {activeTab === 'cancellations' && (
-        <section className="bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
-          <div className="p-5 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+        <section className="bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl overflow-hidden">
+          <div className="p-5 border-b border-zinc-950/[0.08] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="font-display font-bold text-base">
                 طلبات إلغاء الحملات ورد النقاط ({formatNumber(filteredCancellations.length)})
@@ -2206,7 +2206,7 @@ export function AdminView({
                 عند القبول تُحذف الحملة وتُرد النقاط المتبقية تلقائياً لحساب صاحب الحملة في عملية ذرية آمنة
               </p>
             </div>
-            <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-[#0D0D0D] border border-zinc-200 dark:border-zinc-800">
+            <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-[#18181D] border border-zinc-950/[0.08] dark:border-white/[0.08]">
               {(
                 [
                   { id: 'pending', label: 'معلقة' },
@@ -2221,7 +2221,7 @@ export function AdminView({
                   onClick={() => setCancelFilter(opt.id)}
                   className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
                     cancelFilter === opt.id
-                      ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
+                      ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950'
                       : 'text-zinc-600 dark:text-zinc-400'
                   }`}
                 >
@@ -2239,7 +2239,7 @@ export function AdminView({
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-[#121212]">
+                  <tr className="border-b border-zinc-950/[0.08] dark:border-white/[0.08] text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-[#141418]">
                     <th className="py-3 px-4 text-right font-semibold">الحملة والعضو</th>
                     <th className="py-3 px-4 text-right font-semibold">التقدم</th>
                     <th className="py-3 px-4 text-right font-semibold">المبلغ المسترد</th>
@@ -2248,7 +2248,7 @@ export function AdminView({
                     <th className="py-3 px-4 text-center font-semibold">الإجراء</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                <tbody className="divide-y divide-zinc-950/[0.07] dark:divide-white/[0.07]">
                   {filteredCancellations.map((req) => {
                     const busy = busyKey === `canc_${req.id}`;
                     return (
@@ -2292,7 +2292,7 @@ export function AdminView({
                                 }))
                               }
                               placeholder="ملاحظة اختيارية..."
-                              className="mt-1.5 w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-xs"
+                              className="mt-1.5 w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#18181D] text-xs"
                             />
                           ) : (
                             req.adminNote && (
@@ -2343,7 +2343,7 @@ export function AdminView({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <form
             onSubmit={(e) => void handleSaveDailyOffer(e)}
-            className="lg:col-span-7 bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-5"
+            className="lg:col-span-7 bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl p-6 space-y-5"
           >
             <div>
               <h3 className="font-display font-bold text-lg">
@@ -2368,7 +2368,7 @@ export function AdminView({
                   onChange={(e) =>
                     setBaseAmount(parseInt(e.target.value || '10', 10))
                   }
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm font-mono font-bold tabular-nums"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm font-mono font-bold tabular-nums"
                 />
               </div>
 
@@ -2385,7 +2385,7 @@ export function AdminView({
                   onChange={(e) =>
                     setOfferAmount(parseInt(e.target.value || '10', 10))
                   }
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm font-mono font-bold tabular-nums"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm font-mono font-bold tabular-nums"
                 />
               </div>
             </div>
@@ -2401,7 +2401,7 @@ export function AdminView({
                 value={offerTitle}
                 onChange={(e) => setOfferTitle(e.target.value)}
                 placeholder="مثال: عرض نهاية الأسبوع — مضاعفة الهدية اليومية!"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm"
               />
             </div>
 
@@ -2416,7 +2416,7 @@ export function AdminView({
                   min={todayKey}
                   value={offerExpiresDate}
                   onChange={(e) => setOfferExpiresDate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm font-mono"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm font-mono"
                 />
               </div>
 
@@ -2436,7 +2436,7 @@ export function AdminView({
             <button
               type="submit"
               disabled={savingOffer}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#E50914] hover:bg-[#C20710] text-white text-sm font-bold disabled:opacity-50"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#E50914] hover:bg-[#C40812] text-white text-sm font-bold disabled:opacity-50"
             >
               <Gift className="w-4 h-4" />
               <span>{savingOffer ? 'جارٍ الحفظ...' : 'حفظ وتطبيق العرض'}</span>
@@ -2444,7 +2444,7 @@ export function AdminView({
           </form>
 
           {/* Live member preview */}
-          <aside className="lg:col-span-5 bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-4">
+          <aside className="lg:col-span-5 bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl p-6 space-y-4">
             <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400">
               معاينة كما تظهر للأعضاء
             </p>
@@ -2488,7 +2488,7 @@ export function AdminView({
       {activeTab === 'codes' && (
         <div className="space-y-6">
           {/* Multi-use promo codes */}
-          <section className="bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-5">
+          <section className="bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl p-6 space-y-5">
             <div>
               <h3 className="font-display font-bold text-base">
                 إنشاء برومو كود تشجيعي (متعدد الاستخدام)
@@ -2520,7 +2520,7 @@ export function AdminView({
                   }
                   placeholder="WELCOME2027"
                   dir="ltr"
-                  className="w-full px-3 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm font-mono font-bold"
+                  className="w-full px-3 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm font-mono font-bold"
                 />
               </div>
 
@@ -2535,7 +2535,7 @@ export function AdminView({
                   value={promoLabelInput}
                   onChange={(e) => setPromoLabelInput(e.target.value)}
                   placeholder="هدية افتتاح الحملة الجديدة"
-                  className="w-full px-3 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm"
+                  className="w-full px-3 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm"
                 />
               </div>
 
@@ -2552,7 +2552,7 @@ export function AdminView({
                   onChange={(e) =>
                     setPromoCreditsInput(parseInt(e.target.value || '10', 10))
                   }
-                  className="w-full px-3 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm font-mono font-bold tabular-nums"
+                  className="w-full px-3 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm font-mono font-bold tabular-nums"
                 />
               </div>
 
@@ -2569,7 +2569,7 @@ export function AdminView({
                   onChange={(e) =>
                     setPromoMaxUsesInput(parseInt(e.target.value || '1', 10))
                   }
-                  className="w-full px-2.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm font-mono font-bold tabular-nums"
+                  className="w-full px-2.5 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm font-mono font-bold tabular-nums"
                 />
               </div>
 
@@ -2583,7 +2583,7 @@ export function AdminView({
                   min={todayKey}
                   value={promoExpiresInput}
                   onChange={(e) => setPromoExpiresInput(e.target.value)}
-                  className="w-full px-2.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-xs font-mono"
+                  className="w-full px-2.5 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-xs font-mono"
                 />
               </div>
 
@@ -2591,7 +2591,7 @@ export function AdminView({
                 <button
                   type="submit"
                   disabled={creatingPromo}
-                  className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-[#E50914] hover:bg-[#C20710] text-white text-sm font-bold disabled:opacity-50 whitespace-nowrap"
+                  className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-[#E50914] hover:bg-[#C40812] text-white text-sm font-bold disabled:opacity-50 whitespace-nowrap"
                 >
                   <Plus className="w-4 h-4" />
                   <span>{creatingPromo ? '...' : 'إنشاء كود'}</span>
@@ -2600,7 +2600,7 @@ export function AdminView({
             </form>
 
             {promoCodes.length > 0 && (
-              <div className="overflow-x-auto pt-2 border-t border-zinc-200 dark:border-zinc-800">
+              <div className="overflow-x-auto pt-2 border-t border-zinc-950/[0.08] dark:border-white/[0.08]">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-xs text-zinc-500 dark:text-zinc-400">
@@ -2612,7 +2612,7 @@ export function AdminView({
                       <th className="py-2 px-3 text-center font-semibold">إجراء</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                  <tbody className="divide-y divide-zinc-950/[0.07] dark:divide-white/[0.07]">
                     {promoCodes.map((p) => {
                       const busy = busyKey === `promo_${p.code}`;
                       const expired = Boolean(p.expiresDate && p.expiresDate < todayKey);
@@ -2662,7 +2662,7 @@ export function AdminView({
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeletePromo(null)}
-                                  className="px-2 py-1 rounded-lg border border-zinc-300 dark:border-zinc-700 text-xs"
+                                  className="px-2 py-1 rounded-lg border border-zinc-950/[0.12] dark:border-white/[0.12] text-xs"
                                 >
                                   إلغاء
                                 </button>
@@ -2716,7 +2716,7 @@ export function AdminView({
           </section>
 
           {/* Single-use voucher codes */}
-          <section className="bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-5">
+          <section className="bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl p-6 space-y-5">
             <div>
               <h3 className="font-display font-bold text-base">
                 قسائم شحن فورية (استخدام واحد فقط)
@@ -2743,7 +2743,7 @@ export function AdminView({
                   onChange={(e) =>
                     setVoucherCredits(parseInt(e.target.value || '50', 10))
                   }
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm font-mono font-bold tabular-nums"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm font-mono font-bold tabular-nums"
                 />
               </div>
               <div className="space-y-1.5">
@@ -2762,13 +2762,13 @@ export function AdminView({
                   }
                   placeholder="توليد تلقائي"
                   dir="ltr"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm font-mono"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm font-mono"
                 />
               </div>
               <button
                 type="submit"
                 disabled={creatingVoucher}
-                className="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 text-white text-sm font-bold disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 text-white text-sm font-bold disabled:opacity-50"
               >
                 <Ticket className="w-4 h-4" />
                 <span>{creatingVoucher ? 'جارٍ التوليد...' : 'توليد قسيمة جديدة'}</span>
@@ -2776,7 +2776,7 @@ export function AdminView({
             </form>
 
             {vouchers.length > 0 && (
-              <div className="overflow-x-auto pt-2 border-t border-zinc-200 dark:border-zinc-800">
+              <div className="overflow-x-auto pt-2 border-t border-zinc-950/[0.08] dark:border-white/[0.08]">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-xs text-zinc-500 dark:text-zinc-400">
@@ -2786,7 +2786,7 @@ export function AdminView({
                       <th className="py-2 px-3 text-center font-semibold">نسخ</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                  <tbody className="divide-y divide-zinc-950/[0.07] dark:divide-white/[0.07]">
                     {vouchers.slice(0, 30).map((v) => (
                       <tr key={v.code}>
                         <td className="py-2.5 px-3 font-mono font-bold" dir="ltr">
@@ -2855,9 +2855,9 @@ export function AdminView({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-2xl"
+            className="w-full max-w-2xl bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl overflow-hidden shadow-2xl"
           >
-            <div className="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-4">
+            <div className="px-5 py-4 border-b border-zinc-950/[0.08] dark:border-white/[0.08] flex items-center justify-between gap-4">
               <div className="min-w-0">
                 <h3 className="font-display font-bold text-base truncate">
                   إيصال التحويل — {viewingRequest.ownerName}
@@ -2879,14 +2879,14 @@ export function AdminView({
               </button>
             </div>
 
-            <div className="p-5 bg-zinc-50 dark:bg-[#0D0D0D] flex items-center justify-center min-h-[260px] max-h-[70vh] overflow-auto">
+            <div className="p-5 bg-zinc-50 dark:bg-[#18181D] flex items-center justify-center min-h-[260px] max-h-[70vh] overflow-auto">
               {loadingProof ? (
                 <p className="text-sm text-zinc-500">جارٍ تحميل صورة الإيصال...</p>
               ) : viewingProof ? (
                 <img
                   src={viewingProof.dataUrl}
                   alt={`إيصال تحويل ${viewingRequest.transferRef}`}
-                  className="max-w-full max-h-[62vh] rounded-xl object-contain border border-zinc-200 dark:border-zinc-800 bg-white"
+                  className="max-w-full max-h-[62vh] rounded-xl object-contain border border-zinc-950/[0.08] dark:border-white/[0.08] bg-white"
                 />
               ) : (
                 <p className="text-sm text-zinc-500">
@@ -2896,14 +2896,14 @@ export function AdminView({
             </div>
 
             {viewingProof && (
-              <div className="px-5 py-3.5 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
+              <div className="px-5 py-3.5 border-t border-zinc-950/[0.08] dark:border-white/[0.08] flex items-center justify-between gap-3">
                 <span className="text-xs text-zinc-500 font-mono tabular-nums">
                   {Math.max(1, Math.round(viewingProof.sizeBytes / 1024))} KB
                 </span>
                 <a
                   href={viewingProof.dataUrl}
                   download={`receipt-${viewingRequest.transferRef}.jpg`}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 text-xs font-bold"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-bold"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>تحميل الصورة</span>
@@ -2926,7 +2926,7 @@ export function AdminView({
           <form
             onSubmit={(e) => void handleConfirmBan(e)}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-md bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl p-6 space-y-4 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
@@ -2963,7 +2963,7 @@ export function AdminView({
                   value={banReason}
                   onChange={(e) => setBanReason(e.target.value)}
                   placeholder="مثال: تكرار إلغاء الاشتراكات أو رفع إيصالات وهمية..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm"
                 />
               </div>
             )}
@@ -2972,7 +2972,7 @@ export function AdminView({
               <button
                 type="button"
                 onClick={() => setBanTarget(null)}
-                className="px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-bold"
+                className="px-4 py-2 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] text-xs font-bold"
               >
                 إلغاء
               </button>
@@ -3004,7 +3004,7 @@ export function AdminView({
           <form
             onSubmit={(e) => void handleConfirmQuickCredit(e)}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-md bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl p-6 space-y-4 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-3">
               <h3 className="font-display font-bold text-base">
@@ -3038,7 +3038,7 @@ export function AdminView({
                   setCreditDeltaInput(parseInt(e.target.value || '0', 10))
                 }
                 dir="ltr"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm font-mono font-bold tabular-nums text-left"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm font-mono font-bold tabular-nums text-left"
               />
             </div>
 
@@ -3053,7 +3053,7 @@ export function AdminView({
                 value={creditReasonInput}
                 onChange={(e) => setCreditReasonInput(e.target.value)}
                 placeholder="مكافأة، شحن يدوي، أو تسوية..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm"
               />
             </div>
 
@@ -3061,14 +3061,14 @@ export function AdminView({
               <button
                 type="button"
                 onClick={() => setCreditTarget(null)}
-                className="px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-bold"
+                className="px-4 py-2 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] text-xs font-bold"
               >
                 إلغاء
               </button>
               <button
                 type="submit"
                 disabled={busyKey === `user_${creditTarget.uid}`}
-                className="px-4 py-2 rounded-xl bg-[#E50914] hover:bg-[#C20710] text-white text-xs font-bold disabled:opacity-50"
+                className="px-4 py-2 rounded-xl bg-[#E50914] hover:bg-[#C40812] text-white text-xs font-bold disabled:opacity-50"
               >
                 حفظ التعديل
               </button>

@@ -15,10 +15,10 @@ interface ToastContainerProps {
 
 const STYLES: Record<ToastType, string> = {
   success:
-    'bg-emerald-950/95 text-emerald-50 border-emerald-700/60 dark:bg-emerald-950/95',
-  error: 'bg-red-950/95 text-red-50 border-red-700/60',
-  warning: 'bg-amber-950/95 text-amber-50 border-amber-700/60',
-  info: 'bg-zinc-900/95 text-zinc-50 border-zinc-700/80',
+    'bg-[#0D1A14]/95 text-emerald-50 border-emerald-500/30',
+  error: 'bg-[#1F0D0E]/95 text-red-50 border-red-500/30',
+  warning: 'bg-[#1E160A]/95 text-amber-50 border-amber-500/30',
+  info: 'bg-[#111114]/95 text-zinc-100 border-white/15',
 };
 
 export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
@@ -43,7 +43,7 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
           <div
             key={toast.id}
             role="status"
-            className={`pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl border text-sm font-medium shadow-lg transition-all duration-200 ${STYLES[toast.type]}`}
+            className={`pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-lg border text-sm font-medium shadow-xl transition-all duration-200 ${STYLES[toast.type]}`}
           >
             <Icon className="w-4 h-4 shrink-0 mt-0.5" />
             <span className="flex-1 leading-snug">{toast.message}</span>

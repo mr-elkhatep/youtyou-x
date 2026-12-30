@@ -738,6 +738,71 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "ReferralCodeEntry": {
+      "title": "ReferralCodeEntry",
+      "description": "Public non-PII lookup mapping a creator's referral code to their UID and display name.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "ownerId", "ownerName", "createdAt"]
+    },
+    "ReferralRecord": {
+      "title": "ReferralRecord",
+      "description": "Immutable one-time receipt keyed by the newly invited user UID proving both users received 100 bonus points.",
+      "type": "object",
+      "properties": {
+        "referredUserId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "referredUserName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "referrerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "referralCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "referredBonus": { "type": "number" },
+        "referrerBonus": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "referredUserId",
+        "referredUserName",
+        "referrerId",
+        "referralCode",
+        "referredBonus",
+        "referrerBonus",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -800,6 +865,14 @@
     "/staffMembers/{userId}": {
       "schema": { "$ref": "StaffMember" },
       "description": "Delegated admin/moderator assignments and permissions managed strictly by the super admin."
+    },
+    "/referralCodes/{codeId}": {
+      "schema": { "$ref": "ReferralCodeEntry" },
+      "description": "Non-PII lookup table mapping uppercase referral codes to creator UIDs."
+    },
+    "/referrals/{referredUserId}": {
+      "schema": { "$ref": "ReferralRecord" },
+      "description": "Immutable one-time referral reward receipts (100 credits each)."
     }
   }
 }

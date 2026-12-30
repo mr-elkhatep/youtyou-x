@@ -6,7 +6,6 @@ import {
   LogOut,
   Menu,
   Moon,
-  ShieldCheck,
   SlidersHorizontal,
   Sun,
   Tag,
@@ -17,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import type { StaffPermission, UserProfile } from '../types';
+import { BrandMark } from './BrandMark';
 
 export type AdminTab =
   | 'overview'
@@ -163,7 +163,7 @@ export function AdminShell({
   return (
     <div
       dir="rtl"
-      className="min-h-screen flex bg-[#F4F4F6] dark:bg-[#0A0A0B] text-zinc-900 dark:text-zinc-100"
+      className="min-h-screen flex bg-[#F6F6F7] dark:bg-[#09090B] text-zinc-950 dark:text-zinc-100"
     >
       {/* Mobile overlay */}
       {sidebarOpen && (
@@ -175,28 +175,21 @@ export function AdminShell({
 
       {/* Standalone Admin Sidebar */}
       <aside
-        className={`fixed inset-y-0 right-0 z-40 w-68 bg-zinc-950 text-zinc-100 border-l border-zinc-800 flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 right-0 z-40 w-68 bg-[#0B0B0D] text-zinc-100 border-l border-white/[0.08] flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
         {/* Brand */}
-        <div className="h-16 px-5 border-b border-zinc-800 flex items-center justify-between gap-2">
+        <div className="h-16 px-5 border-b border-white/[0.08] flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => handleSelect(navItems[0]?.id ?? 'overview')}
-            className="flex items-center gap-2.5 text-right min-w-0"
+            className="text-right min-w-0 flex flex-col items-start gap-0.5"
           >
-            <div className="w-8 h-8 rounded-lg bg-[#E50914] text-white flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
-            <div className="min-w-0">
-              <p className="font-display text-sm font-extrabold tracking-tight leading-tight">
-                يوتيو-<span className="text-[#E50914]">إكس</span> الإدارة
-              </p>
-              <p className="text-[10px] text-zinc-400 font-semibold truncate">
-                {isSuperAdmin ? 'المشرف الرئيسي' : roleLabel || 'مشرف مساعد'}
-              </p>
-            </div>
+            <BrandMark size="sm" inverted />
+            <span className="text-[11px] text-zinc-400 font-medium truncate pr-9">
+              {isSuperAdmin ? 'الإدارة · المشرف الرئيسي' : `الإدارة · ${roleLabel || 'مشرف مساعد'}`}
+            </span>
           </button>
 
           <button
@@ -211,7 +204,7 @@ export function AdminShell({
 
         {/* Admin Navigation (filtered strictly by permissions) */}
         <nav
-          className="flex-1 p-3.5 space-y-1 overflow-y-auto"
+          className="flex-1 p-3 space-y-0.5 overflow-y-auto"
           aria-label="تنقل لوحة الإدارة"
         >
           {navItems.map((item) => {
@@ -222,10 +215,10 @@ export function AdminShell({
                 key={item.id}
                 type="button"
                 onClick={() => handleSelect(item.id)}
-                className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap ${
+                className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm transition-colors whitespace-nowrap ${
                   active
-                    ? 'bg-[#E50914] text-white'
-                    : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
+                    ? 'bg-[#E50914] text-white font-bold'
+                    : 'text-zinc-400 font-medium hover:bg-white/[0.05] hover:text-white'
                 }`}
               >
                 <span className="flex items-center gap-3 min-w-0">
@@ -234,10 +227,10 @@ export function AdminShell({
                 </span>
                 {typeof item.badge === 'number' && item.badge > 0 && (
                   <span
-                    className={`font-mono text-[11px] font-extrabold tabular-nums px-1.5 py-0.5 rounded-md shrink-0 ${
+                    className={`font-mono text-[11px] font-bold tabular-nums px-1.5 py-0.5 rounded shrink-0 ${
                       active
-                        ? 'bg-white/25 text-white'
-                        : 'bg-amber-500/20 text-amber-300'
+                        ? 'bg-white/20 text-white'
+                        : 'bg-[#E50914]/20 text-red-300'
                     }`}
                   >
                     {item.badge}
@@ -249,11 +242,11 @@ export function AdminShell({
         </nav>
 
         {/* Footer: Switch to member view + Admin identity + Logout */}
-        <div className="p-4 border-t border-zinc-800 space-y-3">
+        <div className="p-4 border-t border-white/[0.08] space-y-3">
           <button
             type="button"
             onClick={onSwitchToUserApp}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-bold transition-colors whitespace-nowrap"
+            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.08] text-zinc-200 text-xs font-bold transition-colors whitespace-nowrap"
           >
             <ArrowRightLeft className="w-3.5 h-3.5" />
             <span>الانتقال إلى واجهة العضو</span>
@@ -274,7 +267,7 @@ export function AdminShell({
           <button
             type="button"
             onClick={onLogout}
-            className="w-full flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-colors whitespace-nowrap"
+            className="w-full flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-colors whitespace-nowrap"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>تسجيل الخروج</span>
@@ -284,13 +277,13 @@ export function AdminShell({
 
       {/* Main Admin Workspace */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 sticky top-0 z-20 px-4 lg:px-8 bg-[#F4F4F6]/90 dark:bg-[#0A0A0B]/90 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-4">
+        <header className="h-16 sticky top-0 z-20 px-4 lg:px-8 bg-[#F6F6F7]/90 dark:bg-[#09090B]/90 backdrop-blur-md border-b border-zinc-950/[0.07] dark:border-white/[0.07] flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="فتح قائمة الإدارة"
-              className="lg:hidden p-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#171717] text-zinc-700 dark:text-zinc-200 shrink-0"
+              className="lg:hidden p-2 rounded-lg border border-zinc-950/[0.1] dark:border-white/[0.1] bg-white dark:bg-[#111114] text-zinc-700 dark:text-zinc-200 shrink-0"
             >
               <Menu className="w-4 h-4" />
             </button>
@@ -299,7 +292,7 @@ export function AdminShell({
                 لوحة الإدارة
               </span>
               <span className="hidden sm:inline text-zinc-400">/</span>
-              <h1 className="font-display font-bold text-base text-zinc-900 dark:text-zinc-100 truncate">
+              <h1 className="font-display font-bold text-base text-zinc-950 dark:text-white truncate">
                 {ADMIN_TAB_TITLES[activeTab]}
               </h1>
             </div>
@@ -312,7 +305,7 @@ export function AdminShell({
                 <button
                   type="button"
                   onClick={() => handleSelect('recharges')}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-xs font-bold hover:bg-amber-500/25 transition-colors whitespace-nowrap"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-bold hover:bg-amber-500/20 transition-colors whitespace-nowrap"
                 >
                   <Wallet className="w-3.5 h-3.5" />
                   <span>{pendingRechargesCount} طلب شحن معلق</span>
@@ -322,7 +315,7 @@ export function AdminShell({
             <button
               type="button"
               onClick={onSwitchToUserApp}
-              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#171717] hover:border-zinc-400 text-xs font-bold transition-colors whitespace-nowrap"
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-950/[0.1] dark:border-white/[0.1] bg-white dark:bg-[#111114] hover:border-zinc-400 text-xs font-bold transition-colors whitespace-nowrap"
             >
               <ArrowRightLeft className="w-3.5 h-3.5" />
               <span>واجهة العضو</span>
@@ -332,10 +325,10 @@ export function AdminShell({
               type="button"
               onClick={onToggleTheme}
               aria-label="تبديل المظهر"
-              className="w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#171717] hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors shrink-0"
+              className="w-9 h-9 rounded-lg border border-zinc-950/[0.1] dark:border-white/[0.1] bg-white dark:bg-[#111114] hover:bg-zinc-100 dark:hover:bg-[#18181D] flex items-center justify-center transition-colors shrink-0"
             >
               {isDark ? (
-                <Sun className="w-4 h-4 text-amber-400" />
+                <Sun className="w-4 h-4 text-zinc-300" />
               ) : (
                 <Moon className="w-4 h-4 text-zinc-700" />
               )}

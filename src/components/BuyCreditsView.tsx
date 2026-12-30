@@ -348,7 +348,7 @@ export function BuyCreditsView({
         <div
           role="tablist"
           aria-label="خيارات الشحن"
-          className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800"
+          className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08]"
         >
           <button
             type="button"
@@ -401,7 +401,7 @@ export function BuyCreditsView({
           <div
             role="group"
             aria-label="اختيار العملة"
-            className="inline-flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800"
+            className="inline-flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08]"
           >
             {CURRENCIES.map((c) => {
               const active = currency === c.code;
@@ -413,7 +413,7 @@ export function BuyCreditsView({
                   title={c.label}
                   className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
                     active
-                      ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
+                      ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                   }`}
                 >
@@ -441,7 +441,7 @@ export function BuyCreditsView({
       {activeTab === 'packages' && (
         <div className="space-y-6">
           {/* Compact 4-currency balance & credit value strip */}
-          <section className="bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 lg:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <section className="bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl p-4 lg:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="space-y-0.5">
               <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
                 تقييم رصيدك الحالي ({formatNumber(profile.credits)} نقطة) بالعملات الأربع
@@ -461,7 +461,7 @@ export function BuyCreditsView({
                     className={`text-right px-3.5 py-2.5 rounded-xl border transition-colors ${
                       active
                         ? 'border-[#E50914] bg-[#E50914]/[0.06]'
-                        : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#0D0D0D] hover:border-zinc-400 dark:hover:border-zinc-600'
+                        : 'border-zinc-950/[0.08] dark:border-white/[0.08] bg-zinc-50 dark:bg-[#18181D] hover:border-zinc-400 dark:hover:border-zinc-600'
                     }`}
                   >
                     <p className="text-[11px] text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
@@ -493,10 +493,10 @@ export function BuyCreditsView({
                   key={pkg.id}
                   type="button"
                   onClick={() => setSelectedPkgId(pkg.id)}
-                  className={`text-right bg-white dark:bg-[#171717] rounded-2xl p-5 border transition-colors flex flex-col justify-between gap-4 ${
+                  className={`text-right bg-white dark:bg-[#111114] rounded-xl p-5 border transition-colors flex flex-col justify-between gap-4 ${
                     selected
                       ? 'border-[#E50914] ring-1 ring-[#E50914]'
-                      : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600'
+                      : 'border-zinc-950/[0.08] dark:border-white/[0.08] hover:border-zinc-400 dark:hover:border-zinc-600'
                   }`}
                 >
                   <div className="space-y-2 w-full">
@@ -525,7 +525,7 @@ export function BuyCreditsView({
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 w-full space-y-2">
+                  <div className="pt-3 border-t border-zinc-950/[0.08] dark:border-white/[0.08] w-full space-y-2">
                     <div className="flex items-baseline justify-between gap-2">
                       <span
                         className="font-mono text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"
@@ -554,7 +554,7 @@ export function BuyCreditsView({
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <form
               onSubmit={(e) => void handleSubmitRequest(e)}
-              className="lg:col-span-7 bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 lg:p-8 space-y-5"
+              className="lg:col-span-7 bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl p-6 lg:p-8 space-y-5"
             >
               <div className="space-y-1">
                 <h2 className="font-display text-xl font-bold">
@@ -578,8 +578,8 @@ export function BuyCreditsView({
                         onClick={() => setPaymentMethod(method.id)}
                         className={`py-2.5 px-3 rounded-xl border text-xs font-bold transition-colors whitespace-nowrap ${
                           active
-                            ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-white dark:text-zinc-900 dark:border-white'
-                            : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-zinc-400 dark:hover:border-zinc-600'
+                            ? 'bg-zinc-950 text-white border-zinc-900 dark:bg-white dark:text-zinc-950 dark:border-white'
+                            : 'border-zinc-950/[0.08] dark:border-white/[0.08] text-zinc-600 dark:text-zinc-400 hover:border-zinc-400 dark:hover:border-zinc-600'
                         }`}
                       >
                         {method.label}
@@ -607,7 +607,7 @@ export function BuyCreditsView({
                   </div>
 
                   {activeMethodInfo.accountValue && (
-                    <div className="flex items-center justify-between gap-3 rounded-lg bg-white dark:bg-[#0D0D0D] border border-zinc-200 dark:border-zinc-800 px-3.5 py-2.5">
+                    <div className="flex items-center justify-between gap-3 rounded-lg bg-white dark:bg-[#18181D] border border-zinc-950/[0.08] dark:border-white/[0.08] px-3.5 py-2.5">
                       <span
                         dir="ltr"
                         className="font-mono text-base sm:text-lg font-extrabold tracking-wide text-zinc-900 dark:text-zinc-100 select-all"
@@ -622,7 +622,7 @@ export function BuyCreditsView({
                             `تم نسخ ${activeMethodInfo.accountValue}`,
                           )
                         }
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 text-xs font-bold hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-bold hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
                       >
                         {copiedCode === activeMethodInfo.accountValue ? (
                           <>
@@ -645,7 +645,7 @@ export function BuyCreditsView({
                         href={activeMethodInfo.paymentLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors"
+                        className="w-full py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors"
                       >
                         <ExternalLink className="w-4 h-4 shrink-0" />
                         <span>{activeMethodInfo.paymentLinkLabel}</span>
@@ -676,7 +676,7 @@ export function BuyCreditsView({
                     onChange={(e) => setSenderRef(e.target.value)}
                     placeholder={activeMethodInfo.senderPlaceholder}
                     dir="ltr"
-                    className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm font-mono text-left focus:outline-none focus:ring-2 focus:ring-[#E50914]/40 focus:border-[#E50914]"
+                    className="w-full px-4 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm font-mono text-left focus:outline-none focus:ring-2 focus:ring-[#E50914]/40 focus:border-[#E50914]"
                   />
                 </div>
 
@@ -694,7 +694,7 @@ export function BuyCreditsView({
                     onChange={(e) => setTransferRef(e.target.value)}
                     placeholder="TXN-12345678"
                     dir="ltr"
-                    className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm font-mono text-left focus:outline-none focus:ring-2 focus:ring-[#E50914]/40 focus:border-[#E50914]"
+                    className="w-full px-4 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm font-mono text-left focus:outline-none focus:ring-2 focus:ring-[#E50914]/40 focus:border-[#E50914]"
                   />
                 </div>
               </div>
@@ -772,7 +772,7 @@ export function BuyCreditsView({
                     className={`rounded-xl border-2 border-dashed p-5 text-center cursor-pointer transition-colors space-y-1.5 ${
                       dragActive
                         ? 'border-[#E50914] bg-[#E50914]/[0.06]'
-                        : 'border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] hover:border-zinc-400 dark:hover:border-zinc-500'
+                        : 'border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] hover:border-zinc-400 dark:hover:border-zinc-500'
                     }`}
                   >
                     <Upload className="w-6 h-6 mx-auto text-zinc-500 dark:text-zinc-400" />
@@ -799,14 +799,14 @@ export function BuyCreditsView({
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="وقت التحويل أو أي تفاصيل تساعد في تسريع المراجعة..."
-                  className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm focus:outline-none focus:ring-2 focus:ring-[#E50914]/40 focus:border-[#E50914]"
+                  className="w-full px-4 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm focus:outline-none focus:ring-2 focus:ring-[#E50914]/40 focus:border-[#E50914]"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submitting || compressingProof}
-                className="w-full py-3 rounded-xl bg-[#E50914] hover:bg-[#C20710] text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-50 whitespace-nowrap"
+                className="w-full py-3 rounded-xl bg-[#E50914] hover:bg-[#C40812] text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-50 whitespace-nowrap"
               >
                 <Send className="w-4 h-4" />
                 <span>
@@ -818,7 +818,7 @@ export function BuyCreditsView({
             </form>
 
             {/* Summary & Instructions */}
-            <aside className="lg:col-span-5 bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-5">
+            <aside className="lg:col-span-5 bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl p-6 space-y-5">
               <div className="space-y-1">
                 <h3 className="font-display font-bold text-base">
                   ملخص الباقة المختارة
@@ -828,7 +828,7 @@ export function BuyCreditsView({
                 </p>
               </div>
 
-              <div className="space-y-2.5 text-sm border-y border-zinc-200 dark:border-zinc-800 py-4">
+              <div className="space-y-2.5 text-sm border-y border-zinc-950/[0.08] dark:border-white/[0.08] py-4">
                 <div className="flex items-center justify-between">
                   <span className="text-zinc-500 dark:text-zinc-400">عدد النقاط</span>
                   <span className="font-mono font-bold tabular-nums">
@@ -865,7 +865,7 @@ export function BuyCreditsView({
                         className={`rounded-xl px-3 py-2 border text-xs flex flex-col gap-0.5 ${
                           active
                             ? 'border-[#E50914]/60 bg-[#E50914]/[0.05]'
-                            : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#0D0D0D]'
+                            : 'border-zinc-950/[0.08] dark:border-white/[0.08] bg-zinc-50 dark:bg-[#18181D]'
                         }`}
                       >
                         <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
@@ -910,7 +910,7 @@ export function BuyCreditsView({
 
       {/* TAB 2: Promo Code & Instant Prepaid Voucher Redemption */}
       {activeTab === 'voucher' && (
-        <section className="max-w-xl bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 lg:p-8 space-y-5">
+        <section className="max-w-xl bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl p-6 lg:p-8 space-y-5">
           <div className="space-y-1.5">
             <h2 className="font-display text-xl font-bold">
               {codeMode === 'promo'
@@ -927,7 +927,7 @@ export function BuyCreditsView({
           <div
             role="group"
             aria-label="نوع الكود"
-            className="inline-flex items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-[#0D0D0D] border border-zinc-200 dark:border-zinc-800"
+            className="inline-flex items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-[#18181D] border border-zinc-950/[0.08] dark:border-white/[0.08]"
           >
             <button
               type="button"
@@ -937,7 +937,7 @@ export function BuyCreditsView({
               }}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
                 codeMode === 'promo'
-                  ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
+                  ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950'
                   : 'text-zinc-600 dark:text-zinc-400'
               }`}
             >
@@ -951,7 +951,7 @@ export function BuyCreditsView({
               }}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
                 codeMode === 'voucher'
-                  ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
+                  ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950'
                   : 'text-zinc-600 dark:text-zinc-400'
               }`}
             >
@@ -984,7 +984,7 @@ export function BuyCreditsView({
                 }
                 placeholder={codeMode === 'promo' ? 'WELCOME2027' : 'YTX500ABC123'}
                 dir="ltr"
-                className="w-full px-4 py-3 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-base font-mono font-bold tracking-widest text-center uppercase focus:outline-none focus:ring-2 focus:ring-[#E50914]/40 focus:border-[#E50914]"
+                className="w-full px-4 py-3 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-base font-mono font-bold tracking-widest text-center uppercase focus:outline-none focus:ring-2 focus:ring-[#E50914]/40 focus:border-[#E50914]"
               />
             </div>
 
@@ -997,7 +997,7 @@ export function BuyCreditsView({
                     ? BLUEPRINT_LIMITS.promoMin
                     : BLUEPRINT_LIMITS.voucherMin)
               }
-              className="w-full py-3 rounded-xl bg-[#E50914] hover:bg-[#C20710] text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+              className="w-full py-3 rounded-xl bg-[#E50914] hover:bg-[#C40812] text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
             >
               <Ticket className="w-4 h-4" />
               <span>
@@ -1014,8 +1014,8 @@ export function BuyCreditsView({
 
       {/* TAB 3: User Recharge Request History */}
       {activeTab === 'history' && (
-        <section className="bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
-          <div className="p-5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+        <section className="bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl overflow-hidden">
+          <div className="p-5 border-b border-zinc-950/[0.08] dark:border-white/[0.08] flex items-center justify-between">
             <h2 className="font-display font-bold text-base">سجل طلبات الشحن</h2>
             <button
               type="button"
@@ -1031,7 +1031,7 @@ export function BuyCreditsView({
               {[1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="h-10 rounded-lg bg-zinc-100 dark:bg-zinc-800/60 animate-pulse"
+                  className="h-10 rounded-lg bg-zinc-100 dark:bg-zinc-800/60"
                 />
               ))}
             </div>
@@ -1052,7 +1052,7 @@ export function BuyCreditsView({
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-[#121212]">
+                  <tr className="border-b border-zinc-950/[0.08] dark:border-white/[0.08] text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-[#141418]">
                     <th className="py-3 px-4 text-right font-semibold">النقاط</th>
                     <th className="py-3 px-4 text-right font-semibold">الطريقة</th>
                     <th className="py-3 px-4 text-right font-semibold">رقم المرجع</th>
@@ -1061,7 +1061,7 @@ export function BuyCreditsView({
                     <th className="py-3 px-4 text-center font-semibold">إجراء</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                <tbody className="divide-y divide-zinc-950/[0.07] dark:divide-white/[0.07]">
                   {myRequests.map((req) => (
                     <tr key={req.id}>
                       <td className="py-3.5 px-4 font-mono font-bold tabular-nums whitespace-nowrap">
@@ -1155,9 +1155,9 @@ export function BuyCreditsView({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-2xl"
+            className="w-full max-w-2xl bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl overflow-hidden shadow-2xl"
           >
-            <div className="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-4">
+            <div className="px-5 py-4 border-b border-zinc-950/[0.08] dark:border-white/[0.08] flex items-center justify-between gap-4">
               <div className="min-w-0">
                 <h3 className="font-display font-bold text-base truncate">
                   إيصال التحويل — {viewingRequest.ownerName}
@@ -1179,14 +1179,14 @@ export function BuyCreditsView({
               </button>
             </div>
 
-            <div className="p-5 bg-zinc-50 dark:bg-[#0D0D0D] flex items-center justify-center min-h-[260px] max-h-[70vh] overflow-auto">
+            <div className="p-5 bg-zinc-50 dark:bg-[#18181D] flex items-center justify-center min-h-[260px] max-h-[70vh] overflow-auto">
               {loadingProof ? (
                 <p className="text-sm text-zinc-500">جارٍ تحميل صورة الإيصال...</p>
               ) : viewingProof ? (
                 <img
                   src={viewingProof.dataUrl}
                   alt={`إيصال تحويل ${viewingRequest.transferRef}`}
-                  className="max-w-full max-h-[62vh] rounded-xl object-contain border border-zinc-200 dark:border-zinc-800 bg-white"
+                  className="max-w-full max-h-[62vh] rounded-xl object-contain border border-zinc-950/[0.08] dark:border-white/[0.08] bg-white"
                 />
               ) : (
                 <p className="text-sm text-zinc-500">
@@ -1196,14 +1196,14 @@ export function BuyCreditsView({
             </div>
 
             {viewingProof && (
-              <div className="px-5 py-3.5 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
+              <div className="px-5 py-3.5 border-t border-zinc-950/[0.08] dark:border-white/[0.08] flex items-center justify-between gap-3">
                 <span className="text-xs text-zinc-500 font-mono tabular-nums">
                   {Math.max(1, Math.round(viewingProof.sizeBytes / 1024))} KB
                 </span>
                 <a
                   href={viewingProof.dataUrl}
                   download={`receipt-${viewingRequest.transferRef}.jpg`}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 text-xs font-bold hover:opacity-90"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-bold hover:opacity-90"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>تحميل الصورة</span>

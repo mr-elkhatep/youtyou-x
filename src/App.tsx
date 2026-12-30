@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   onAuthStateChanged,
   signInWithPopup,
@@ -8,16 +8,19 @@ import {
 import { auth, googleProvider } from './lib/firebase';
 import {
   claimDailyBonus,
+  claimReferralBonusAtomic,
   completeCommunityCampaign,
   completeStarterTask,
   createCampaign,
   deleteCampaignWithRefund,
+  ensureReferralCodePublished,
   ensureUserProfile,
   fetchCompletedCampaignIds,
   fetchCompletedTargets,
   fetchDailyStats,
   fetchRecentTransactions,
   fetchStarterCompletions,
+  normalizeReferralCode,
   subscribeActiveCampaigns,
   subscribeUserCampaigns,
   subscribeUserProfile,
@@ -37,6 +40,8 @@ import {
 import { getLocalDateKey } from './lib/validation';
 import {
   ADMIN_EMAIL,
+  REFERRAL_JOIN_BONUS,
+  REFERRAL_OWNER_BONUS,
   getEffectivePermissions,
   type AppSection,
   type Campaign,
@@ -52,6 +57,7 @@ import {
   type UserProfile,
 } from './types';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { BrandMark } from './components/BrandMark';
 import { AuthView } from './components/AuthView';
 import { AppShell } from './components/AppShell';
 import {
@@ -117,6 +123,36 @@ function MainApp() {
   >([]);
   const [loadingSecondary, setLoadingSecondary] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [pendingRefCode, setPendingRefCode] = useState<string>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = normalizeReferralCode(params.get('ref') || '');
+      if (fromUrl.length >= 4 && fromUrl.length <= 24) {
+        localStorage.setItem('ytx_pending_ref', fromUrl);
+        return fromUrl;
+      }
+      const saved = normalizeReferralCode(
+        localStorage.getItem('ytx_pending_ref') || '',
+      );
+      return saved.length >= 4 && saved.length <= 24 ? saved : '';
+    } catch {
+      return '';
+    }
+  });
+  const claimingRefLock = useRef(false);
+
+  // Clean ?ref= query parameter from URL after saving it locally
+  useEffect(() => {
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('ref')) {
+        url.searchParams.delete('ref');
+        window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+      }
+    } catch {
+      // Ignore history API restrictions
+    }
+  }, []);
 
   // Apply theme class to <html>
   useEffect(() => {
@@ -144,6 +180,56 @@ function MainApp() {
         try {
           const ensured = await ensureUserProfile(user);
           setProfile(ensured);
+          void ensureReferralCodePublished(ensured).catch(() => undefined);
+
+          let savedRef = '';
+          try {
+            savedRef = normalizeReferralCode(
+              localStorage.getItem('ytx_pending_ref') || '',
+            );
+          } catch {
+            savedRef = '';
+          }
+
+          if (savedRef.length >= 4 && savedRef.length <= 24 && !claimingRefLock.current) {
+            claimingRefLock.current = true;
+            try {
+              const result = await claimReferralBonusAtomic({
+                profile: ensured,
+                rawCode: savedRef,
+              });
+              try {
+                localStorage.removeItem('ytx_pending_ref');
+              } catch {
+                // Ignore storage errors
+              }
+              setPendingRefCode('');
+              if (result.applied) {
+                showToast(
+                  `مبروك! حصلت على +${REFERRAL_JOIN_BONUS} نقطة للانضمام عبر رابط الإحالة، وحصل صاحب الإحالة على +${REFERRAL_OWNER_BONUS} نقطة!`,
+                  'success',
+                );
+                void fetchRecentTransactions(ensured.uid)
+                  .then((txList) => setTransactions(txList))
+                  .catch(() => undefined);
+              }
+            } catch (refError) {
+              const code = refError instanceof Error ? refError.message : '';
+              try {
+                localStorage.removeItem('ytx_pending_ref');
+              } catch {
+                // Ignore storage errors
+              }
+              setPendingRefCode('');
+              if (code === 'REF_SELF') {
+                showToast('لا يمكنك استخدام رابط الإحالة الخاص بك.', 'warning');
+              } else if (code === 'REF_NOT_FOUND') {
+                showToast('كود الإحالة غير صالح أو غير موجود.', 'warning');
+              }
+            } finally {
+              claimingRefLock.current = false;
+            }
+          }
         } catch {
           showToast('تعذر تحميل ملف الحساب. يرجى المحاولة مجدداً.', 'error');
         }
@@ -503,12 +589,10 @@ function MainApp() {
     return (
       <div
         dir="rtl"
-        className="min-h-screen flex items-center justify-center bg-[#F7F7F8] dark:bg-[#0D0D0D] text-zinc-900 dark:text-zinc-100"
+        className="min-h-screen flex items-center justify-center bg-[#F6F6F7] dark:bg-[#09090B] text-zinc-950 dark:text-zinc-100"
       >
         <div className="flex flex-col items-center gap-3">
-          <span className="font-display text-2xl font-extrabold tracking-tight">
-            يوتيو-<span className="text-[#E50914]">إكس</span>
-          </span>
+          <BrandMark size="lg" />
           <span className="text-xs text-zinc-500 dark:text-zinc-400">
             جارٍ تجهيز حسابك...
           </span>
@@ -526,6 +610,7 @@ function MainApp() {
           errorMessage={authError}
           isDark={isDark}
           onToggleTheme={() => setIsDark((prev) => !prev)}
+          pendingRefCode={pendingRefCode}
         />
         <ToastContainer toasts={toasts} onDismiss={dismissToast} />
       </>
@@ -538,11 +623,11 @@ function MainApp() {
     return (
       <div
         dir="rtl"
-        className="min-h-screen flex items-center justify-center p-6 bg-[#F7F7F8] dark:bg-[#0D0D0D] text-zinc-900 dark:text-zinc-100"
+        className="min-h-screen flex items-center justify-center p-6 bg-[#F6F6F7] dark:bg-[#09090B] text-zinc-950 dark:text-zinc-100"
       >
-        <div className="max-w-md w-full bg-white dark:bg-[#171717] border border-red-500/30 rounded-2xl p-8 text-center space-y-5 shadow-xl">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-red-500/10 text-red-500 flex items-center justify-center">
-            <Ban className="w-7 h-7" />
+        <div className="max-w-md w-full bg-white dark:bg-[#111114] border border-red-500/25 rounded-xl p-8 text-center space-y-5">
+          <div className="w-12 h-12 mx-auto rounded-lg bg-red-500/10 text-red-500 flex items-center justify-center">
+            <Ban className="w-6 h-6" />
           </div>
           <div className="space-y-2">
             <h1 className="font-display text-xl font-extrabold">
@@ -552,7 +637,7 @@ function MainApp() {
               لا يمكنك تنفيذ المهام أو إنشاء الحملات أو شحن النقاط في الوقت الحالي لأن حسابك محظور من قِبل الإدارة.
             </p>
             {profile.banReason && (
-              <p className="text-xs font-semibold text-red-600 dark:text-red-400 bg-red-500/[0.08] border border-red-500/20 rounded-xl px-4 py-2.5 mt-2">
+              <p className="text-xs font-semibold text-red-600 dark:text-red-400 bg-red-500/[0.08] border border-red-500/20 rounded-lg px-4 py-2.5 mt-2">
                 السبب: {profile.banReason}
               </p>
             )}
@@ -560,7 +645,7 @@ function MainApp() {
           <button
             type="button"
             onClick={() => void handleLogout()}
-            className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 text-white text-sm font-bold transition-colors"
+            className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-lg bg-zinc-950 hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 text-white text-sm font-bold transition-colors"
           >
             <LogOut className="w-4 h-4" />
             <span>تسجيل الخروج</span>

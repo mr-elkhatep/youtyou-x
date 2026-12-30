@@ -200,7 +200,7 @@ export function AdminStaffTab({
       {/* Add / Edit Moderator Form */}
       <form
         onSubmit={(e) => void handleSubmit(e)}
-        className="bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-5"
+        className="bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl p-6 space-y-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -223,7 +223,7 @@ export function AdminStaffTab({
             <button
               type="button"
               onClick={resetForm}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-bold hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] text-xs font-bold hover:bg-zinc-100 dark:hover:bg-zinc-800"
             >
               <X className="w-3.5 h-3.5" />
               <span>إلغاء التعديل</span>
@@ -244,7 +244,7 @@ export function AdminStaffTab({
                 value={userSearch}
                 onChange={(e) => setUserSearch(e.target.value)}
                 placeholder="ابحث بالاسم أو البريد الإلكتروني..."
-                className="w-full pr-9 pl-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm"
+                className="w-full pr-9 pl-3 py-2 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm"
               />
             </div>
 
@@ -278,7 +278,7 @@ export function AdminStaffTab({
                       key={u.uid}
                       type="button"
                       onClick={() => setSelectedUid(u.uid)}
-                      className="text-right p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:border-[#E50914] bg-zinc-50 dark:bg-[#111111] transition-colors min-w-0"
+                      className="text-right p-2.5 rounded-xl border border-zinc-950/[0.08] dark:border-white/[0.08] hover:border-[#E50914] bg-zinc-50 dark:bg-[#18181D] transition-colors min-w-0"
                     >
                       <p className="text-xs font-bold truncate">{u.displayName}</p>
                       <p dir="ltr" className="text-[11px] font-mono text-zinc-500 truncate text-right">
@@ -307,7 +307,7 @@ export function AdminStaffTab({
               value={roleLabel}
               onChange={(e) => setRoleLabel(e.target.value)}
               placeholder="مثال: مشرف طلبات الشحن"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm font-semibold"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm font-semibold"
             />
           </div>
 
@@ -322,7 +322,7 @@ export function AdminStaffTab({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="مثال: متابعة الشحن بالفترة المسائية"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm"
             />
           </div>
         </div>
@@ -338,7 +338,7 @@ export function AdminStaffTab({
                 setRoleLabel(preset.label);
                 setSelectedPerms(preset.perms);
               }}
-              className="px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#111111] hover:border-[#E50914] text-[11px] font-bold transition-colors"
+              className="px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#18181D] hover:border-[#E50914] text-[11px] font-bold transition-colors"
             >
               {preset.label}
             </button>
@@ -381,7 +381,7 @@ export function AdminStaffTab({
                   className={`text-right p-3.5 rounded-xl border transition-colors flex items-start gap-3 ${
                     checked
                       ? 'bg-[#E50914]/[0.06] border-[#E50914] text-zinc-900 dark:text-white'
-                      : 'bg-zinc-50 dark:bg-[#111111] border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 text-zinc-700 dark:text-zinc-300'
+                      : 'bg-zinc-50 dark:bg-[#18181D] border-zinc-950/[0.08] dark:border-white/[0.08] hover:border-zinc-400 text-zinc-700 dark:text-zinc-300'
                   }`}
                 >
                   {checked ? (
@@ -404,7 +404,7 @@ export function AdminStaffTab({
         <button
           type="submit"
           disabled={saving || !selectedUser || selectedPerms.length === 0}
-          className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#E50914] hover:bg-[#C20710] text-white text-sm font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#E50914] hover:bg-[#C40812] text-white text-sm font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Plus className="w-4 h-4" />
           <span>
@@ -418,8 +418,8 @@ export function AdminStaffTab({
       </form>
 
       {/* Current Staff Directory */}
-      <div className="bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
+      <div className="bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-zinc-950/[0.08] dark:border-white/[0.08] flex items-center justify-between gap-2">
           <h3 className="font-display font-bold text-sm">
             فريق الإدارة والمشرفين ({staffMembers.length + 1})
           </h3>
@@ -428,9 +428,9 @@ export function AdminStaffTab({
           </span>
         </div>
 
-        <div className="divide-y divide-zinc-200 dark:divide-zinc-800">
+        <div className="divide-y divide-zinc-950/[0.07] dark:divide-white/[0.07]">
           {/* Super Admin Owner Row */}
-          <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-zinc-50/70 dark:bg-[#121212]">
+          <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-zinc-50/70 dark:bg-[#141418]">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-zinc-950 text-white flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-5 h-5 text-[#E50914]" />
@@ -506,7 +506,7 @@ export function AdminStaffTab({
                       type="button"
                       disabled={isBusy}
                       onClick={() => startEdit(member)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-300 dark:border-zinc-700 hover:border-[#E50914] text-xs font-bold disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] hover:border-[#E50914] text-xs font-bold disabled:opacity-50"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       <span>تعديل</span>
@@ -516,7 +516,7 @@ export function AdminStaffTab({
                       type="button"
                       disabled={isBusy}
                       onClick={() => void handleToggleActive(member)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-300 dark:border-zinc-700 hover:border-amber-500 hover:text-amber-500 text-xs font-bold disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] hover:border-amber-500 hover:text-amber-500 text-xs font-bold disabled:opacity-50"
                     >
                       {member.active ? (
                         <>
@@ -544,7 +544,7 @@ export function AdminStaffTab({
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteUid(null)}
-                          className="px-2.5 py-1.5 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-bold"
+                          className="px-2.5 py-1.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] text-xs font-bold"
                         >
                           تراجع
                         </button>
@@ -555,7 +555,7 @@ export function AdminStaffTab({
                         disabled={isBusy}
                         onClick={() => setConfirmDeleteUid(member.uid)}
                         aria-label={`إزالة ${member.displayName}`}
-                        className="p-2 rounded-xl border border-zinc-300 dark:border-zinc-700 hover:border-red-500 hover:text-red-500 transition-colors disabled:opacity-50"
+                        className="p-2 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] hover:border-red-500 hover:text-red-500 transition-colors disabled:opacity-50"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

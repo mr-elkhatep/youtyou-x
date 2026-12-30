@@ -1,5 +1,32 @@
 import { SERVICE_REWARDS, type StarterTask } from '../types';
 
+export function formatPointsArabic(count: number): string {
+  const n = Math.max(0, Math.floor(count));
+  if (n === 1) return 'نقطة واحدة';
+  if (n === 2) return 'نقطتين';
+  if (n >= 3 && n <= 10) return `${n} نقاط`;
+  return `${n} نقطة`;
+}
+
+export function getStarterTaskDescription(
+  task: StarterTask,
+  liveReward: number,
+): string {
+  const rewardText = formatPointsArabic(liveReward);
+  switch (task.id) {
+    case 'starter_view_1':
+      return `شاهد العرض الرسمي لمدة ${task.durationSeconds} ثانية على الأقل لكسب ${rewardText} مباشرة.`;
+    case 'starter_view_2':
+      return `شاهد الفيديو المدمج لمدة ${task.durationSeconds} ثانية وأضف ${rewardText} إلى رصيدك.`;
+    case 'starter_like_1':
+      return `شاهد الفيديو لمدة ${task.durationSeconds} ثانية ثم ضع إعجاباً على يوتيوب وأكّد لكسب ${rewardText}.`;
+    case 'starter_like_2':
+      return `شاهد المقطع لمدة ${task.durationSeconds} ثانية وادعمه بإعجابك لتحصل على ${rewardText} فوراً.`;
+    default:
+      return task.description;
+  }
+}
+
 export const STARTER_TASKS: StarterTask[] = [
   {
     id: 'starter_view_1',
@@ -10,7 +37,7 @@ export const STARTER_TASKS: StarterTask[] = [
     durationSeconds: 20,
     youtubeId: 'M7lc1UVf-VE',
     url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
-    description: `شاهد العرض الرسمي لمدة 20 ثانية على الأقل لكسب ${SERVICE_REWARDS.views} نقاط مباشرة.`,
+    description: 'شاهد العرض الرسمي لمدة 20 ثانية على الأقل لكسب نقاط المشاهدة مباشرة.',
     accentFrom: '#1f2937',
     accentTo: '#991b1b',
   },
@@ -23,7 +50,7 @@ export const STARTER_TASKS: StarterTask[] = [
     durationSeconds: 20,
     youtubeId: 'aqz-KE-bpKQ',
     url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
-    description: `شاهد الفيديو المدمج لمدة 20 ثانية وأضف ${SERVICE_REWARDS.views} نقاط لرصيدك.`,
+    description: 'شاهد الفيديو المدمج لمدة 20 ثانية وأضف نقاط المشاهدة إلى رصيدك.',
     accentFrom: '#0f172a',
     accentTo: '#1d4ed8',
   },
@@ -36,7 +63,7 @@ export const STARTER_TASKS: StarterTask[] = [
     durationSeconds: 20,
     youtubeId: 'M7lc1UVf-VE',
     url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
-    description: `شاهد الفيديو لمدة 20 ثانية ثم ضع إعجاباً على يوتيوب وأكّد لكسب ${SERVICE_REWARDS.likes} نقاط.`,
+    description: 'شاهد الفيديو لمدة 20 ثانية ثم ضع إعجاباً على يوتيوب وأكّد لكسب نقاط المهمة.',
     accentFrom: '#18181b',
     accentTo: '#0f766e',
   },
@@ -49,7 +76,7 @@ export const STARTER_TASKS: StarterTask[] = [
     durationSeconds: 20,
     youtubeId: 'aqz-KE-bpKQ',
     url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
-    description: `شاهد المقطع 20 ثانية وادعمه بإعجابك لتحصل على ${SERVICE_REWARDS.likes} نقاط فوراً.`,
+    description: 'شاهد المقطع لمدة 20 ثانية وادعمه بإعجابك لتحصل على نقاط المهمة فوراً.',
     accentFrom: '#1e1b4b',
     accentTo: '#b45309',
   },

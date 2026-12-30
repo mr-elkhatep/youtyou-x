@@ -125,14 +125,14 @@ export function MyCampaignsView({
               value={queryText}
               onChange={(e) => setQueryText(e.target.value)}
               placeholder="ابحث في حملاتك..."
-              className="w-60 pr-9 pl-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#171717] text-sm focus:outline-none focus:ring-2 focus:ring-[#E50914]/30"
+              className="w-60 pr-9 pl-3 py-2 rounded-xl border border-zinc-950/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#111114] text-sm focus:outline-none focus:ring-2 focus:ring-[#E50914]/30"
             />
           </div>
 
           <div
             role="group"
             aria-label="تصفية الحالة"
-            className="inline-flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800"
+            className="inline-flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08]"
           >
             {(
               [
@@ -148,7 +148,7 @@ export function MyCampaignsView({
                 onClick={() => setStatusFilter(opt.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
                   statusFilter === opt.id
-                    ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
+                    ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950'
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                 }`}
               >
@@ -161,7 +161,7 @@ export function MyCampaignsView({
         <button
           type="button"
           onClick={onOpenAdd}
-          className="inline-flex items-center justify-center gap-2 bg-[#E50914] hover:bg-[#C20710] text-white font-bold px-4 py-2 rounded-xl text-sm transition-colors whitespace-nowrap self-start md:self-auto"
+          className="inline-flex items-center justify-center gap-2 bg-[#E50914] hover:bg-[#C40812] text-white font-bold px-4 py-2 rounded-xl text-sm transition-colors whitespace-nowrap self-start md:self-auto"
         >
           <Plus className="w-4 h-4" />
           <span>إضافة حملة</span>
@@ -169,7 +169,7 @@ export function MyCampaignsView({
       </div>
 
       {/* Table */}
-      <div className="bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
+      <div className="bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl overflow-hidden">
         {filtered.length === 0 ? (
           <div className="p-12 text-center space-y-3">
             <p className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
@@ -192,7 +192,7 @@ export function MyCampaignsView({
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-[#121212]">
+                <tr className="border-b border-zinc-950/[0.08] dark:border-white/[0.08] text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-[#141418]">
                   <th className="py-3 px-5 text-right font-semibold">الحملة</th>
                   <th className="py-3 px-4 text-right font-semibold">النوع</th>
                   <th className="py-3 px-4 text-right font-semibold">التقدم</th>
@@ -201,7 +201,7 @@ export function MyCampaignsView({
                   <th className="py-3 px-5 text-center font-semibold">إجراءات</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+              <tbody className="divide-y divide-zinc-950/[0.07] dark:divide-white/[0.07]">
                 {filtered.map((camp) => {
                   const pct = Math.min(
                     100,
@@ -304,7 +304,7 @@ export function MyCampaignsView({
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="px-2 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 text-xs font-semibold"
+                                className="px-2 py-1.5 rounded-lg border border-zinc-950/[0.12] dark:border-white/[0.12] text-xs font-semibold"
                               >
                                 إلغاء
                               </button>
@@ -353,7 +353,7 @@ export function MyCampaignsView({
                                 onClick={() =>
                                   void handleWithdraw(camp.id, latestCancelReq.id)
                                 }
-                                className="px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:border-red-500 hover:text-red-500 text-xs font-bold transition-colors disabled:opacity-50"
+                                className="px-2.5 py-1.5 rounded-lg border border-zinc-950/[0.12] dark:border-white/[0.12] hover:border-red-500 hover:text-red-500 text-xs font-bold transition-colors disabled:opacity-50"
                               >
                                 سحب الطلب
                               </button>
@@ -396,7 +396,7 @@ export function MyCampaignsView({
           <form
             onSubmit={(e) => void handleSubmitCancelRequest(e)}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-md bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl p-6 space-y-4 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-3">
               <h3 className="font-display font-bold text-base">
@@ -412,7 +412,7 @@ export function MyCampaignsView({
               </button>
             </div>
 
-            <div className="rounded-xl bg-zinc-50 dark:bg-[#0D0D0D] border border-zinc-200 dark:border-zinc-800 p-4 space-y-1.5 text-sm">
+            <div className="rounded-xl bg-zinc-50 dark:bg-[#18181D] border border-zinc-950/[0.08] dark:border-white/[0.08] p-4 space-y-1.5 text-sm">
               <p className="font-bold truncate">{cancelTarget.title}</p>
               <p className="text-xs text-zinc-500 font-mono tabular-nums">
                 المنجز: {cancelTarget.current} / {cancelTarget.target}
@@ -438,7 +438,7 @@ export function MyCampaignsView({
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
                 placeholder="مثال: قمت بتحديث رابط الفيديو أو أرغب بتغيير الهدف..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0D0D0D] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#18181D] text-sm"
               />
             </div>
 
@@ -446,14 +446,14 @@ export function MyCampaignsView({
               <button
                 type="button"
                 onClick={() => setCancelTarget(null)}
-                className="px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-bold"
+                className="px-4 py-2 rounded-xl border border-zinc-950/[0.12] dark:border-white/[0.12] text-xs font-bold"
               >
                 تراجع
               </button>
               <button
                 type="submit"
                 disabled={busyId === cancelTarget.id}
-                className="px-4 py-2 rounded-xl bg-[#E50914] hover:bg-[#C20710] text-white text-xs font-bold disabled:opacity-50"
+                className="px-4 py-2 rounded-xl bg-[#E50914] hover:bg-[#C40812] text-white text-xs font-bold disabled:opacity-50"
               >
                 {busyId === cancelTarget.id ? 'جارٍ الإرسال...' : 'إرسال طلب الإلغاء'}
               </button>

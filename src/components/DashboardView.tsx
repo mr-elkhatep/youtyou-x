@@ -8,16 +8,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import {
-  ArrowUpLeft,
-  Coins,
-  CreditCard,
-  Eye,
-  Megaphone,
-  Play,
-  Plus,
-  Users,
-} from 'lucide-react';
+import { ArrowUpLeft, CreditCard, Play, Plus } from 'lucide-react';
 import {
   SERVICE_LABELS,
   STATUS_LABELS,
@@ -76,117 +67,103 @@ export function DashboardView({
   }, [dailyStats]);
 
   const hasChartActivity = chartData.some((d) => d.credits > 0);
-  const axisColor = isDark ? '#a1a1aa' : '#52525b';
-  const gridColor = isDark ? '#27272a' : '#e4e4e7';
+  const axisColor = isDark ? '#71717a' : '#71717a';
+  const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(9,9,11,0.06)';
 
   return (
     <div className="space-y-6">
-      {/* Primary welcome anchor */}
-      <section className="bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 lg:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-1.5 max-w-xl">
-          <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
-            مرحباً بك، {profile.displayName}
+      {/* Crisp welcome header — one dominant focal action */}
+      <section className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-1">
+        <div className="space-y-1 max-w-xl">
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-950 dark:text-white">
+            مرحباً، {profile.displayName}
           </h2>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
             أتممت{' '}
-            <span className="font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">
+            <span className="font-mono font-bold text-zinc-950 dark:text-white tabular-nums">
               {formatNumber(profile.totalTasksCompleted)}
             </span>{' '}
-            مهمة حتى الآن. اجمع المزيد من النقاط وحوّلها إلى تفاعل حقيقي لقناتك.
+            مهمة · حوّل نقاطك إلى مشاهدات ومشتركين حقيقيين لقناتك.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => onNavigate('earn')}
-            className="inline-flex items-center gap-2 bg-[#E50914] hover:bg-[#C20710] text-white font-bold px-5 py-2.5 rounded-xl text-sm transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-2 bg-[#E50914] hover:bg-[#C40812] text-white font-bold px-5 py-2.5 rounded-lg text-sm transition-colors whitespace-nowrap"
           >
             <Play className="w-4 h-4" />
-            <span>ابدأ كسب النقاط</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('buy-credits')}
-            className="inline-flex items-center gap-2 border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 font-semibold px-4 py-2.5 rounded-xl text-sm transition-colors whitespace-nowrap"
-          >
-            <CreditCard className="w-4 h-4" />
-            <span>شحن نقاط</span>
+            <span>كسب النقاط</span>
           </button>
           <button
             type="button"
             onClick={() => onNavigate('add-campaign')}
-            className="inline-flex items-center gap-2 border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 font-semibold px-4 py-2.5 rounded-xl text-sm transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-2 bg-white dark:bg-[#111114] border border-zinc-950/[0.12] dark:border-white/[0.12] hover:bg-zinc-100 dark:hover:bg-[#18181D] font-bold px-4 py-2.5 rounded-lg text-sm transition-colors whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span>حملة جديدة</span>
           </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('buy-credits')}
+            className="inline-flex items-center gap-2 bg-white dark:bg-[#111114] border border-zinc-950/[0.12] dark:border-white/[0.12] hover:bg-zinc-100 dark:hover:bg-[#18181D] font-bold px-4 py-2.5 rounded-lg text-sm transition-colors whitespace-nowrap"
+          >
+            <CreditCard className="w-4 h-4" />
+            <span>شحن الرصيد</span>
+          </button>
         </div>
       </section>
 
-      {/* 4-column KPI strip */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 flex items-start justify-between gap-4">
-          <div className="space-y-1">
-            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-              رصيد النقاط الحالي
-            </p>
-            <p className="text-3xl font-extrabold font-mono tabular-nums">
-              {formatNumber(profile.credits)}
-            </p>
-          </div>
-          <Coins className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+      {/* Unified hairline-divided KPI strip (zero floating card clutter) */}
+      <section className="bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-zinc-950/[0.08] dark:divide-white/[0.08] overflow-hidden">
+        <div className="p-5 sm:p-6 space-y-1.5">
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            رصيد النقاط الحالي
+          </p>
+          <p className="text-3xl font-extrabold font-mono tabular-nums text-zinc-950 dark:text-white">
+            {formatNumber(profile.credits)}
+          </p>
         </div>
 
-        <div className="bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 flex items-start justify-between gap-4">
-          <div className="space-y-1">
-            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-              الحملات النشطة
-            </p>
-            <p className="text-3xl font-extrabold font-mono tabular-nums">
-              {formatNumber(stats.activeCount)}
-            </p>
-          </div>
-          <Megaphone className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
+        <div className="p-5 sm:p-6 space-y-1.5">
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            الحملات النشطة
+          </p>
+          <p className="text-3xl font-extrabold font-mono tabular-nums text-zinc-950 dark:text-white">
+            {formatNumber(stats.activeCount)}
+          </p>
         </div>
 
-        <div className="bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 flex items-start justify-between gap-4">
-          <div className="space-y-1">
-            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-              المشاهدات المكتسبة
-            </p>
-            <p className="text-3xl font-extrabold font-mono tabular-nums">
-              {formatNumber(stats.totalViews)}
-            </p>
-          </div>
-          <Eye className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
+        <div className="p-5 sm:p-6 space-y-1.5">
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            المشاهدات المكتسبة
+          </p>
+          <p className="text-3xl font-extrabold font-mono tabular-nums text-zinc-950 dark:text-white">
+            {formatNumber(stats.totalViews)}
+          </p>
         </div>
 
-        <div className="bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 flex items-start justify-between gap-4">
-          <div className="space-y-1">
-            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-              المشتركين والإعجابات
-            </p>
-            <p className="text-3xl font-extrabold font-mono tabular-nums">
-              {formatNumber(stats.totalSubsAndLikes)}
-            </p>
-          </div>
-          <Users className="w-5 h-5 text-[#E50914] shrink-0 mt-0.5" />
+        <div className="p-5 sm:p-6 space-y-1.5">
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            المشتركين والإعجابات
+          </p>
+          <p className="text-3xl font-extrabold font-mono tabular-nums text-zinc-950 dark:text-white">
+            {formatNumber(stats.totalSubsAndLikes)}
+          </p>
         </div>
       </section>
 
       {/* Chart + Recent Campaigns */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 flex flex-col">
-          <div className="flex items-center justify-between gap-4 mb-5">
-            <div>
-              <h3 className="font-display font-bold text-base">
-                النقاط المكتسبة خلال آخر 7 أيام
-              </h3>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                تتحدث البيانات تلقائياً مع كل مهمة أو مكافأة يومية
-              </p>
-            </div>
+        <div className="lg:col-span-2 bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl p-6 flex flex-col">
+          <div className="mb-5">
+            <h3 className="font-display font-bold text-base text-zinc-950 dark:text-white">
+              النقاط المكتسبة خلال آخر 7 أيام
+            </h3>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+              تتحدث تلقائياً مع كل مهمة مكتملة أو مكافأة يومية
+            </p>
           </div>
 
           <div className="h-64 w-full" dir="ltr">
@@ -197,7 +174,7 @@ export function DashboardView({
               >
                 <defs>
                   <linearGradient id="creditArea" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#E50914" stopOpacity={0.28} />
+                    <stop offset="5%" stopColor="#E50914" stopOpacity={0.22} />
                     <stop offset="95%" stopColor="#E50914" stopOpacity={0} />
                   </linearGradient>
                 </defs>
@@ -220,9 +197,9 @@ export function DashboardView({
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: isDark ? '#18181b' : '#ffffff',
-                    borderColor: isDark ? '#27272a' : '#e4e4e7',
-                    borderRadius: '12px',
+                    backgroundColor: isDark ? '#18181D' : '#ffffff',
+                    borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(9,9,11,0.1)',
+                    borderRadius: '8px',
                     fontSize: '12px',
                     direction: 'rtl',
                   }}
@@ -232,7 +209,7 @@ export function DashboardView({
                   type="monotone"
                   dataKey="credits"
                   stroke="#E50914"
-                  strokeWidth={2.5}
+                  strokeWidth={2}
                   fillOpacity={1}
                   fill="url(#creditArea)"
                 />
@@ -242,19 +219,21 @@ export function DashboardView({
 
           {!loadingSecondary && !hasChartActivity && (
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-3 text-center">
-              لم تسجل نشاطاً خلال الأسبوع الماضي بعد — أكمل أول مهمة في قسم كسب النقاط ليظهر نموك هنا.
+              لا يوجد نشاط مسجل في آخر 7 أيام — أكمل أول مهمة ليظهر نموك هنا.
             </p>
           )}
         </div>
 
         {/* Recent Campaigns */}
-        <div className="bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 flex flex-col">
+        <div className="bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl p-6 flex flex-col">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-display font-bold text-base">آخر الحملات</h3>
+            <h3 className="font-display font-bold text-base text-zinc-950 dark:text-white">
+              آخر الحملات
+            </h3>
             <button
               type="button"
               onClick={() => onNavigate('my-campaigns')}
-              className="text-xs font-semibold text-[#E50914] hover:underline inline-flex items-center gap-1 whitespace-nowrap"
+              className="text-xs font-bold text-[#E50914] hover:underline inline-flex items-center gap-1 whitespace-nowrap"
             >
               عرض الكل
               <ArrowUpLeft className="w-3.5 h-3.5" />
@@ -275,7 +254,7 @@ export function DashboardView({
               </button>
             </div>
           ) : (
-            <div className="divide-y divide-zinc-200 dark:divide-zinc-800 flex-1">
+            <div className="divide-y divide-zinc-950/[0.06] dark:divide-white/[0.06] flex-1">
               {userCampaigns.slice(0, 4).map((camp) => {
                 const pct = Math.min(
                   100,
@@ -284,7 +263,9 @@ export function DashboardView({
                 return (
                   <div key={camp.id} className="py-3.5 first:pt-0 last:pb-0 space-y-2">
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-sm font-bold truncate">{camp.title}</p>
+                      <p className="text-sm font-bold truncate text-zinc-950 dark:text-white">
+                        {camp.title}
+                      </p>
                       <span className="text-xs text-zinc-500 dark:text-zinc-400 shrink-0">
                         {SERVICE_LABELS[camp.type]} · {STATUS_LABELS[camp.status]}
                       </span>
@@ -310,46 +291,53 @@ export function DashboardView({
       </section>
 
       {/* Recent Ledger Transactions */}
-      <section className="bg-white dark:bg-[#171717] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-display font-bold text-base">أحدث حركات الرصيد</h3>
+      <section className="bg-white dark:bg-[#111114] border border-zinc-950/[0.08] dark:border-white/[0.08] rounded-xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-zinc-950/[0.07] dark:border-white/[0.07] flex items-center justify-between">
+          <h3 className="font-display font-bold text-base text-zinc-950 dark:text-white">
+            أحدث حركات الرصيد
+          </h3>
           <span className="text-xs text-zinc-500 dark:text-zinc-400">
             آخر 5 عمليات
           </span>
         </div>
 
         {loadingSecondary ? (
-          <div className="space-y-3">
+          <div className="p-6 space-y-2.5">
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-10 rounded-lg bg-zinc-100 dark:bg-zinc-800/60 animate-pulse"
+                className="h-9 rounded-lg bg-zinc-100 dark:bg-white/[0.04]"
               />
             ))}
           </div>
         ) : transactions.length === 0 ? (
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 py-4 text-center">
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 py-8 text-center">
             لا توجد حركات مسجلة حتى الآن.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 text-xs">
-                  <th className="py-2.5 px-3 text-right font-semibold">الوصف</th>
-                  <th className="py-2.5 px-3 text-right font-semibold">التاريخ</th>
-                  <th className="py-2.5 px-3 text-left font-semibold">النقاط</th>
+                <tr className="border-b border-zinc-950/[0.06] dark:border-white/[0.06] text-zinc-500 dark:text-zinc-400 text-xs">
+                  <th className="py-2.5 px-6 text-right font-semibold">الوصف</th>
+                  <th className="py-2.5 px-4 text-right font-semibold">التاريخ</th>
+                  <th className="py-2.5 px-6 text-left font-semibold">النقاط</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+              <tbody className="divide-y divide-zinc-950/[0.06] dark:divide-white/[0.06]">
                 {transactions.slice(0, 5).map((tx) => (
-                  <tr key={tx.id}>
-                    <td className="py-3 px-3 font-medium">{tx.label}</td>
-                    <td className="py-3 px-3 text-xs text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
+                  <tr
+                    key={tx.id}
+                    className="hover:bg-zinc-950/[0.02] dark:hover:bg-white/[0.02] transition-colors"
+                  >
+                    <td className="py-3 px-6 font-medium text-zinc-900 dark:text-zinc-100">
+                      {tx.label}
+                    </td>
+                    <td className="py-3 px-4 text-xs text-zinc-500 dark:text-zinc-400 whitespace-nowrap font-mono tabular-nums">
                       {formatDateTime(tx.createdAt?.toDate?.() ?? null)}
                     </td>
                     <td
-                      className={`py-3 px-3 text-left font-mono font-bold tabular-nums whitespace-nowrap ${
+                      className={`py-3 px-6 text-left font-mono font-bold tabular-nums whitespace-nowrap ${
                         tx.amount >= 0
                           ? 'text-emerald-600 dark:text-emerald-400'
                           : 'text-red-600 dark:text-red-400'
